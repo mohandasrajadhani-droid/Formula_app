@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Formula Sheet</string>
+    <string name="title_activity_main">Formula Sheet</string>
+    <string name="package_name">in.mohandas.formulasheet</string>
+    <string name="custom_url_scheme">in.mohandas.formulasheet</string>
+</resources>

@@ -1,0 +1,5 @@
+node_modules/
+www/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.*.json
+*.apk

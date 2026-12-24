@@ -1,0 +1,37 @@
+/* Reads the content files into chapters and formulas, and draws formulas. */
+/* Raise CONTENT.version with every correction. Set reviewed to true only after teacher approval. */
+const CONTENT={version:'2026.12.24',reviewed:false};
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CH=[];
+const SUBJ={P:'Physics',C:'Chemistry',M:'Maths'};
+for(const sub in SUBJ)for(const l of(window.SHEETS?.[sub]||'').trim().split('\n')){
+  if(!l)continue;
+  if(l[0]==='#'){const[c,b,n,t]=l.slice(1).split('|').map(s=>s.trim());CH.push({sub,c,b,n,t,id:({P:'',C:'chem-',M:'maths-'}[sub]+`c${c}${b}${n}`).toLowerCase(),f:[]})}
+  else{const[name,tex,note='',own='']=l.split(';;').map(s=>s.trim()),ch=CH[CH.length-1],x=note[0]==='*';ch.f.push({ch,code:`${{P:'PHY',C:'CHE',M:'MAT'}[sub]}${ch.c}-${ch.b}${ch.n.padStart(2,'0')}-${String(ch.f.length+1).padStart(2,'0')}`,name,tex,x,note:x?note.slice(1).trim():note,own,say:'',id:ch.id+':'+name})}
+}
+const sb=s=>esc(s).replace(/([A-Za-z₂])_([A-Za-z])/g,'$1<sub>$2</sub>').replace(/t₂g/g,'t<sub>2g</sub>').replace(/pK([ab])/g,'pK<sub>$1</sub>');
+const math=t=>{try{return katex.renderToString(t,{displayMode:false,throwOnError:false}).replace('class="katex"','class="katex" style="white-space:nowrap"')}catch(e){return'<code>'+esc(t)+'</code>'}};
+for(const c of CH)for(const f of c.f){f.say=f.own||speak(f.tex,c.sub);f.aloud=note(f.name,c.sub)+'. '+f.say+'. '+note(f.note,c.sub);f.find=(f.name+' '+f.note+' '+c.t+' '+SUBJ[c.sub]+(c.sub==='C'?' '+f.tex.replace(/\\ce|[\\{}_^]/g,''):'')).toLowerCase()}
+const plain=t=>t.replace(/\u0001/g,''),voice=t=>t.replace(/a\u0001/g,'A').replace(/\u0001/g,'');
+const ICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const byId=new Map(CH.flatMap(c=>c.f.map(f=>[f.id,f])));
+const show=(c)=>'\\displaystyle '+c;
+/* Too wide for the screen: break at commas or the arrow first, then shrink a little */
+function lines(t){
+  if(t.includes('\\begin'))return[t];
+  const c=t.match(/^\\ce\{([^{}]*?) (->|<=>)([^{}]*)\}$/);if(c&&!c[3].includes('->'))return[`\\ce{${c[1]}}`,`\\ce{${c[2]}${c[3]}}`];
+  if(/,\\quad|\\quad\\text/.test(t))return t.split(/,\\quad|\\quad(?=\\text)/);
+  const e=t.split(/(?=(?:=|\\to|>|<)(?![^{]*\}))/);if(e.length>5){const g=[];for(let i=0;i<e.length;i+=5)g.push(e.slice(i,i+5).join(''));return g}return e.length>1?[e[0]+e[1],...e.slice(2)]:[t];
+}
+function fit(root){
+  const over=()=>[...root.querySelectorAll('.m:not([hidden])')].filter(e=>e.scrollWidth>e.clientWidth+1);
+  for(const e of over()){if(e.classList.contains('br'))continue;const L=lines(byId.get(e.closest('[data-f]').dataset.f).tex);if(L.length>1){e.classList.add('br');e.innerHTML=L.map(t=>'<div>'+math(show(t))+'</div>').join('')}}
+  over().map(e=>[e,e.clientWidth/e.scrollWidth]).forEach(([e,r])=>e.style.fontSize=Math.max(11,Math.floor(parseFloat(getComputedStyle(e).fontSize)*r*10)/10-.2)+'px');
+}
+
+const drawn=new Map();
+const formula=f=>{if(!drawn.has(f.id))drawn.set(f.id,math(show(f.tex)));return drawn.get(f.id)};
+/* The chapters for one subject, class and board */
+const chaptersOf=(s=S)=>CH.filter(c=>c.sub===s.sub&&c.c===s.c&&(c.b==='B'||c.b===s.b));
+const where=c=>`Class ${c.c} ${SUBJ[c.sub]}${c.b==='C'?', CBSE':c.b==='K'?', Kerala':''}`;
