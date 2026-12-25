@@ -1,6 +1,6 @@
 /* Reads the content files into chapters and formulas, and draws formulas. */
 /* Raise CONTENT.version with every correction. Set reviewed to true only after teacher approval. */
-const CONTENT={version:'2026.12.24',reviewed:false};
+const CONTENT={version:'2026.12.25',reviewed:false};
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CH=[];

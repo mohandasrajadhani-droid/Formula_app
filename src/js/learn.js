@@ -1,10 +1,12 @@
 /* Spaced revision and quiz questions. No screen code here, so it can be tested alone. */
 const GAP=[0,1,3,7,14,30,60]; // days until a formula comes back, by box
-const KNOWN=3;                // box from which a formula counts as known
+const LEVELS=['New','Learning','Familiar','Mastered'];
 const dayNo=(d=new Date())=>Math.floor((d-d.getTimezoneOffset()*6e4)/864e5);
 const cardOf=f=>CARDS[f.id];
 const isDue=f=>{const c=cardOf(f);return !!c&&c.due<=dayNo()};
-const isKnown=f=>(cardOf(f)?.box||0)>=KNOWN;
+/* 0 new, 1 learning, 2 familiar (two spaced recalls), 3 mastered (four) */
+const level=f=>{const c=cardOf(f);return!c?0:c.box>=4?3:c.box>=2?2:1};
+const isKnown=f=>level(f)>=2;
 /* how: 'knew', 'unsure', 'forgot' from revision; 'right', 'wrong' from a quiz */
 function grade(f,how){
   const t=dayNo(),c=cardOf(f)||{box:0,due:t,right:0,wrong:0},due=c.due<=t,good=how==='knew'||how==='right';
@@ -14,7 +16,11 @@ function grade(f,how){
   c.at=Date.now();CARDS[f.id]=c;
   const d=DAYS[t]||{n:0,ok:0};d.n++;if(good)d.ok++;DAYS[t]=d;save();
 }
-function streak(){let t=dayNo(),n=0;if(!DAYS[t])t--;while(DAYS[t]){n++;t--}return n}
+/* Days in a row with any practice. One missed day in any 7 is forgiven, never two together. */
+function streak(){let t=dayNo(),n=0,rest=Infinity;if(!DAYS[t])t--;
+  for(;;t--){if(DAYS[t])n++;else if(DAYS[t-1]&&rest-t>=7)rest=t;else break}
+  return n}
+const doneToday=()=>DAYS[dayNo()]?.n||0;
 const shuffle=a=>{a=[...a];for(let i=a.length;i-->1;){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* What to revise now: due formulas, oldest first, then new ones in chapter order */
 function revisionList(fs,max=20,fresh=10){

@@ -1,5 +1,5 @@
 /* Everything the student does is kept on this device: IndexedDB, or localStorage if that is refused. */
-const S={sub:'P',c:'10',b:'C',ph:3,th:40,u:40,cx:true,prac:false,only:false,words:true,rate:1,q:'',stars:[],scope:'',count:10,last:null};
+const S={setup:false,goal:10,sub:'P',c:'10',b:'C',ph:3,th:40,u:40,cx:true,prac:false,only:false,words:true,rate:1,q:'',stars:[],scope:'',count:10,last:null};
 let CARDS={},DAYS={},QUIZZES=[];
 const Store=(()=>{
   let db=null,timer=0;const KEY='formula-app',parts=()=>({settings:S,cards:CARDS,days:DAYS,quizzes:QUIZZES});
