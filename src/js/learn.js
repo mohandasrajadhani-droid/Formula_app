@@ -44,10 +44,10 @@ const VAGUE=new Set(['Redox example','Useful identity','Stable exceptions','Bala
 const COMMON=new Set('a an the of in on at by for from to with and or two using its one is'.split(' '));
 const wordsOf=n=>n.toLowerCase().replace(/[^a-z0-9 -]/g,' ').split(/\s+/).filter(w=>w.length>2&&!COMMON.has(w)).map(w=>w.replace(/s$/,''));
 const bare=t=>t.replace(/\\quad|\\[ ,]|\s|\\text|[{}]/g,'');
-const left=t=>bare(t).split(/=|->|<=>|\\propto|\\to|\\ge|\\le|<|>|\\approx/)[0];
+const left=t=>bare(t).split(/=|→|->|<=>|\\propto|\\to|\\ge|\\le|<|>|\\approx/)[0];
 const right=t=>bare(t).split('=').pop();
-const kind=t=>/->|<=>/.test(t)?'reaction':/\\ce/.test(t)?'chem':/\\text\{[^}]{9}/.test(t)?'words':'maths';
-const askable=f=>/=|->|<=>|\\propto|\\to|\\ge|\\le|<|>|\\approx/.test(f.tex)&&!/\?$/.test(f.name)&&!VAGUE.has(f.name);
+const kind=t=>t[0]==='~'?'text':/->|<=>/.test(t)?'reaction':/\\ce/.test(t)?'chem':/\\text\{[^}]{9}/.test(t)?'words':'maths';
+const askable=f=>/=|→|->|<=>|\\propto|\\to|\\ge|\\le|<|>|\\approx/.test(f.tex)&&!/\?$/.test(f.name)&&!VAGUE.has(f.name);
 function clash(a,b){
   if(a.id===b.id||a.name===b.name||bare(a.tex)===bare(b.tex)||left(a.tex)===left(b.tex)||right(a.tex)===right(b.tex)&&right(a.tex).length>1)return true;
   const w=wordsOf(a.name);if(wordsOf(b.name).some(x=>w.includes(x)))return true;

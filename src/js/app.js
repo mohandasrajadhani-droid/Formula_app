@@ -14,6 +14,8 @@ function go(v,push=true){
   $('picker').hidden=v==='progress';render();scrollTo(0,0);
 }
 function render(){
+  if(!chaptersOf().length)S.sub='P';
+  all('[data-sub]').forEach(b=>b.hidden=!chaptersOf({...S,sub:b.dataset.sub}).length);
   document.documentElement.dataset.s=S.sub;
   all('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===S.sub));all('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.c));all('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.b));
   $('boards').hidden=S.c!=='10';all('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.goal===S.goal));
@@ -34,8 +36,9 @@ function home(){
   $('chaps').innerHTML=chaptersOf().map(c=>{const x=mastery(c.f);return`<li><button class="open" data-open="${c.id}"><strong>${c.n}. ${esc(c.t)}</strong>${meter(x)}<span>${x.fam} of ${x.n} learnt</span></button><button data-learn="${c.id}" aria-label="Learn ${esc(c.t)}">Learn</button></li>`}).join('');
 }
 function openSetup(first){$('sth').textContent=first?'Welcome':'Your class';$('stp').textContent=first?'Choose your class and a daily goal. You can change them any time.':'';$('stp').hidden=!first;$('stgo').textContent=first?'Start learning':'Done';$('setup').showModal()}
-const pic=()=>({P:lens,C:ph,M:circle})[S.sub]();
+const pic=()=>({P:lens,C:ph,M:circle})[S.sub]?.();
 function diagram(){
+  const band=$('ray').closest('.band');band.hidden=!'PCM'.includes(S.sub);if(band.hidden)return;
   const[k,a,b,s,l]={P:['u',6,60,1,'Move the object'],C:['ph',0,14,1,'Change the pH'],M:['th',0,360,5,'Turn the angle']}[S.sub],r=$('u');
   r.min=a;r.max=b;r.step=s;r.value=S[k];$('ulab').textContent=l;$('cvx').hidden=$('ccv').hidden=S.sub!=='P';pic();
 }
@@ -52,7 +55,7 @@ function draw(){
   fit($('list'));
   $('info').textContent=q?`${n} found in all subjects and classes${n>120?'. Showing the first 120; add a word to narrow it.':''}`:'';
   $('jump').innerHTML='<option value="">Go to chapter…</option>'+chs.map(c=>`<option value="${c.id}">${c.n}. ${esc(c.t)}</option>`).join('');
-  $('cons').innerHTML=CONS[S.sub].map(([a,b])=>`<div><b>${sb(a)}</b>${b}</div>`).join('');$('conh').textContent=S.sub==='M'?'Values to remember':'Constants to remember';
+  $('cons').closest('.band').hidden=!CONS[S.sub];$('cons').innerHTML=(CONS[S.sub]||[]).map(([a,b])=>`<div><b>${sb(a)}</b>${b}</div>`).join('');$('conh').textContent=S.sub==='M'?'Values to remember':'Constants to remember';
   for(const[id,k]of[['prac','prac'],['words','words'],['star','only']])$(id).setAttribute('aria-pressed',S[k]);
 }
 const openChapter=id=>{if(S.q||S.only){S.q=$('q').value='';S.only=false;stale=true}go('formulas');$(id)?.scrollIntoView()};
@@ -135,7 +138,7 @@ function progress(){
   const t=dayNo(),days=[...Array(14)].map((_,i)=>DAYS[t-13+i]||{n:0,ok:0}),top=Math.max(10,...days.map(d=>d.n)),st=streak(),week=days.slice(-7),wn=week.reduce((a,d)=>a+d.n,0),wo=week.reduce((a,d)=>a+d.ok,0);
   $('streak').textContent=st;$('streakl').textContent=st===1?'day in a row':'days in a row';$('weekn').textContent=wn;$('weekp').textContent=wn?Math.round(wo/wn*100)+'%':'–';
   $('days').innerHTML=days.map((d,i)=>{const x=new Date();x.setDate(x.getDate()-13+i);return`<div title="${x.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}: ${d.n} answers, ${d.ok} right"><span>${d.n||''}</span><i style="height:${d.n/top*100}%"><b style="height:${d.n?d.ok/d.n*100:0}%"></b></i><small>${i%2?x.getDate():''}</small></div>`}).join('');
-  $('subs').innerHTML=Object.keys(SUBJ).map(sub=>`<h3>${SUBJ[sub]}</h3>`+['10','11','12'].map(c=>{const m=mastery(chaptersOf({sub,c,b:S.b}).flatMap(x=>x.f));return`<div class="row"><span>Class ${c}</span>${meter(m)}<span>${m.fam} of ${m.n}</span></div>`}).join('')).join('');
+  $('subs').innerHTML=Object.keys(SUBJ).map(sub=>`<h3>${SUBJ[sub]}</h3>`+['10','11','12'].map(c=>{const m=mastery(chaptersOf({sub,c,b:S.b}).flatMap(x=>x.f));return!m.n?'':`<div class="row"><span>Class ${c}</span>${meter(m)}<span>${m.fam} of ${m.n}</span></div>`}).join('')).join('');
   const w=CH.filter(c=>c.b==='B'||c.b===S.b).flatMap(c=>c.f).filter(f=>cardOf(f)?.wrong).sort((a,b)=>cardOf(b).wrong-cardOf(a).wrong||cardOf(a).right-cardOf(b).right).slice(0,8);
   $('weak').innerHTML=w.length?w.map(f=>`<li><button class="more" data-f="${esc(f.id)}">${esc(f.name)}<small>${where(f.ch)}, ${plural(cardOf(f).wrong,'mistake')}</small></button></li>`).join(''):'<li class="soft">Formulas you get wrong will be listed here.</li>';
   $('ver').textContent=`Content version ${CONTENT.version}. ${byId.size} formulas.`;

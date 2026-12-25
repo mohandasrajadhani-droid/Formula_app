@@ -7,6 +7,7 @@ const FR={'1/2':'half','1/3':'one third','2/3':'two thirds','4/3':'four thirds',
 const SUB={max:'max',net:'net',top:'top',bottom:'bottom',beat:'beat',half:'half wave',full:'full wave',out:'outside',in:'inside','0':'zero','1/2':'half',eq:'equivalent',rms:'R M S',cm:'centre of mass'};
 const CMD={quad:', ',qquad:', ',' ':' ',',':' ','%':' percent',cdots:'and so on',ldots:'and so on',propto:'is proportional to',approx:'is approximately',pm:'plus or minus',ge:'is greater than or equal to',le:'is less than or equal to',infty:'infinity',Rightarrow:', so',Delta:'delta',Phi:'phi',varepsilon:'epsilon',sin:'sine',cos:'cos',tan:'tan',ln:'natural log of',sum:'the sum of',oint:'the closed integral of',parallel:'parallel','\\':', ',mp:'minus or plus',ne:'is not equal to',cup:'union',cap:'intersection',mid:'given',log:'log',cot:'cot',sec:'sec',cosec:'cosec',to:'tends to',iff:'exactly when',div:'divided by',perp:'is perpendicular to',angle:'angle',kappa:'kappa',Lambda:'lambda',Pi:'pi',circ:'of'};
 function speak(tex,sub='P'){
+  if(tex[0]==='~')return tex.slice(1).replace(/\*\*/g,' to the power ').replace(/\/\//g,' floor divided by ').replace(/÷| \/ /g,' divided by ').replace(/×/g,' times ').replace(/·/g,' and ').replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/ = /g,' equals ').replace(/→/g,' gives ').replace(/'(?=[ )]|$)/g,' complement').replace(/%/g,' percent').replace(/\s+/g,' ').trim();
   if(tex.includes('^A_Z'))return'X with mass number A and atomic number Z, N equals A minus Z';
   tex=tex.replace('20\\,000','20000');
   const T=tex.match(/\\ce\{(?:[^{}]|\{[^}]*\})*\}|\\text\{[^}]*\}|\\[a-zA-Z]+|\\.|\d[\d.]*|[^\s]/g)||[];let i=0;
@@ -16,7 +17,7 @@ function speak(tex,sub='P'){
   const long=s=>/ (plus|minus|equals) /.test(' '+s+' ');
   function atom(){
     const t=T[i++];
-    if(t==='\\frac'||t==='\\tfrac'){const a=arg(),b=arg();if(FR[a+'/'+b])return FR[a+'/'+b];
+    if(t==='\\frac'||t==='\\tfrac'||t==='\\dfrac'){const a=arg(),b=arg();if(FR[a+'/'+b])return FR[a+'/'+b];
       if(/^(d|delta)\b/.test(b)&&/^(d|delta)\b/.test(a))return a+' by '+b;return a+(long(a)||/ over /.test(a)?', all over ':' over ')+b+(long(b)||b.split(' ').length>3?',':'')}
     if(t==='\\sqrt')return'the square root of '+arg()+',';
     if(t==='\\vec')return arg();
@@ -45,7 +46,7 @@ function speak(tex,sub='P'){
       else if(T[i]==='('&&fn(T,i,sub,o)){i++;const r=seq(')');i++;o.push('of '+r+(T[i]==='='||T[i]===undefined||T[i]===')'?'':T[i]==='P'||T[i]==='\\,'&&T[i+1]==='P'?', times':','))}
       else if(T[i]==='^'){i++;const p=arg();if(sub==='M'&&p==='minus 1'){o.push('inverse');continue}o.push(p==='2'?'squared':p==='3'?'cubed':'to the power '+p+(p.split(' ').length>1?',':''))}
       else{
-        const st=T[i],big=st==='\\frac'||st==='\\sqrt',pre=o.filter(Boolean).slice(-2).join(' '),w=atom();
+        const st=T[i],big=st==='\\frac'||st==='\\dfrac'||st==='\\sqrt',pre=o.filter(Boolean).slice(-2).join(' '),w=atom();
         const times=big&&!/^(half|one third|two thirds|four thirds|two fifths|three halves)$/.test(w);
         if(times&&pre&&!/((sine|cos|tan|cot) (squared|inverse)|log$|equals|plus|minus|over|times|dot|cross|of|so|by|than|to|approximately|bracket|closed|sine|cos|tan|,|:)[, ]*$/.test(pre))o.push('times');
         if(times&&/(sine|cos|tan|cot|log)( squared| inverse)?$/.test(pre))o.push('of');

@@ -21,6 +21,8 @@ Worked examples are in `src/content/examples.js`: `formula name ;; question ;; s
 
 Situation notes are in `src/content/explain.js`: `formula name ;; what is going on ;; why this formula fits`.
 
+Biology, Accountancy, Economics and Computer Science are in their own files in `src/content`. A formula that starts with `~` is shown as words.
+
 The "Know more" links are built in `src/js/library.js` (`links`).
 
 **Keep names and order.** A formula's name is how each phone remembers progress on it, and its position gives the ID used in the review sheet. Add new formulas at the end of a chapter.
