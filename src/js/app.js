@@ -83,7 +83,7 @@ function startRevision(){let l=revisionList(pool(),Math.max(10,S.goal),Math.min(
 function openSession(s){halt();ses=s;document.body.classList.add('busy');$('ses').hidden=false;step()}
 function closeSession(back=true){halt();if(ses?.mode==='quiz'&&ses.i<ses.qs.length&&ses.i>0)saveQuiz();ses=null;stale=true;document.body.classList.remove('busy');$('ses').hidden=true;if(back){render();scrollTo(0,0)}}
 const saveQuiz=()=>{if(ses.saved)return;ses.saved=true;QUIZZES.push({t:Date.now(),sub:S.sub,c:S.c,b:S.b,name:ses.name,n:ses.i,ok:ses.ok});QUIZZES=QUIZZES.slice(-200);save()};
-const exBody=(e,hide)=>`<p>${esc(e.q)}</p><ol>${e.steps.map(s=>`<li${hide?' hidden':''}>${esc(s)}</li>`).join('')}</ol><p class="exa"${hide?' hidden':''}><strong>Answer:</strong> ${esc(e.ans)}</p>`;
+const exBody=(e,hide)=>`<p>${esc(e.q)}</p>${e.pic?`<p class="pic"><strong>What is going on:</strong> ${esc(e.pic)}</p><details class="why"><summary>Why this formula? Think first, then tap</summary><p>${esc(e.why)}</p></details>`:''}<ol>${e.steps.map(s=>`<li${hide?' hidden':''}>${esc(s)}</li>`).join('')}</ol><p class="exa"${hide?' hidden':''}><strong>Answer:</strong> ${esc(e.ans)}</p>`;
 const exBox=f=>EX.has(f.id)?`<details class="ex"><summary>Worked example</summary>${exBody(EX.get(f.id))}</details>`:'';
 const startLearn=c=>openSession({mode:'learn',name:c.t,ch:c,qs:c.f.map(f=>({f})),i:0,ok:0,bad:[]});
 const answer=f=>`<div class="ans" data-f="${esc(f.id)}"><h3>${esc(f.name)}</h3><div class="m big">${formula(f)}</div><p>${esc(plain(f.say))}</p><p class="soft">${sb(f.note)}</p></div>`;

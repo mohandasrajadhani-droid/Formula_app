@@ -1,7 +1,7 @@
 // Tests content and quiz rules. Run: npm test
 const fs=require('fs'),vm=require('vm'),R=__dirname+'/../',katex=require('katex');require('katex/contrib/mhchem');
 const c={katex,console,document:{addEventListener(){},getElementById(){},querySelectorAll:()=>[]},setTimeout:()=>1,clearTimeout(){},localStorage:{setItem(){},getItem(){}},indexedDB:{}};c.window=c;vm.createContext(c);
-let code='';for(const f of['content/physics','content/chemistry','content/maths','content/examples','js/speech','js/constants','js/library','js/store','js/learn'])code+=fs.readFileSync(R+'src/'+f+'.js','utf8')+'\n';
+let code='';for(const f of['content/physics','content/chemistry','content/maths','content/examples','content/explain','js/speech','js/constants','js/library','js/store','js/learn'])code+=fs.readFileSync(R+'src/'+f+'.js','utf8')+'\n';
 vm.runInContext(code+';Object.assign(globalThis,{CH,S,chaptersOf,askable,question,makeQuiz,grade,revisionList,isDue,level,DAYS,EX,dayNo,plain,byId,clash,CARDS,GAP,cardOf,streak,bare})',c);
 let bad=0;const err=(...a)=>{bad++;console.log('PROBLEM',...a)};
 const codes=new Set;
@@ -16,7 +16,7 @@ for(const sub of'PCM')for(const cl of['10','11','12'])for(const b of cl==='10'?[
  const D=c.DAYS;for(const x in D)delete D[x];const on=(...d)=>{for(const x in D)delete D[x];for(const i of d)D[t-i]={n:1,ok:1}};
  on(0,1,2);if(c.streak()!==3)err('streak plain');on(0,2,3);if(c.streak()!==3)err('one rest day forgiven',c.streak());on(0,3,4);if(c.streak()!==1)err('two missed days end it');on(0,2,4,5);if(c.streak()!==2)err('second rest in a week ends it',c.streak());on(1,2);if(c.streak()!==2)err('today not yet done');on(2,3);if(c.streak()!==2)err('yesterday rested');on(0,2,3,4,5,6,7,8,10);if(c.streak()!==9)err('rest days 8 apart',c.streak())}
 {const near=(a,b,t)=>Math.abs(a-b)<=(t??1e-9*Math.max(1,Math.abs(b)));let n=0,calc=0;
- for(const[id,e]of c.EX){n++;if(!c.byId.has(id))err('example for unknown formula',id);if(!e.q||!e.ans||!e.steps[0]||e.check===undefined)err('example incomplete',id);
+ for(const[id,e]of c.EX){n++;if(!c.byId.has(id))err('example for unknown formula',id);if(!e.q||!e.ans||!e.steps[0]||e.check===undefined)err('example incomplete',id);if(!e.pic||!e.why)err('example has no situation note',id);
   if(e.check!=='-'){calc++;let ok=false;try{ok=new Function('near','return('+e.check+')')(near)}catch(x){}if(ok!==true)err('example arithmetic',id,e.check)}}
  console.log(n,'worked examples;',calc,'with arithmetic checked')}
 console.log(codes.size,'formulas checked;',bad?bad+' problems':'all good');process.exit(bad?1:0);
