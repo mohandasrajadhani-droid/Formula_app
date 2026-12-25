@@ -1,5 +1,5 @@
 /* Everything the student does is kept on this device: IndexedDB, or localStorage if that is refused. */
-const S={setup:false,goal:10,sub:'P',c:'10',b:'C',ph:3,th:40,u:40,cx:true,prac:false,only:false,words:true,rate:1,q:'',stars:[],scope:'',count:10,last:null,name:''};
+const S={setup:false,goal:10,sub:'P',c:'10',b:'C',ph:3,th:40,u:40,cx:true,prac:false,only:false,words:true,rate:1,q:'',stars:[],scope:'',count:10,last:null,name:'',exam:'',skip:[],plan:{},time:{}};
 let CARDS={},DAYS={},QUIZZES=[];
 const Store=(()=>{
   let db=null,timer=0;const KEY='formula-app',parts=()=>({settings:S,cards:CARDS,days:DAYS,quizzes:QUIZZES});
@@ -20,7 +20,7 @@ const Store=(()=>{
     save(){if(!timer)timer=setTimeout(flush,200)},flush,
     backup:()=>JSON.stringify({app:KEY,v:1,...parts()}),
     restore(t){let d;try{d=JSON.parse(t)}catch(e){return false}if(!d||d.app!==KEY||!d.cards)return false;put(d);flush();return true},
-    reset(){CARDS={};DAYS={};QUIZZES=[];S.stars=[];S.last=null;flush()}
+    reset(){CARDS={};DAYS={};QUIZZES=[];S.stars=[];S.last=null;S.plan={};S.time={};flush()}
   };
 })();
 const save=()=>Store.save();

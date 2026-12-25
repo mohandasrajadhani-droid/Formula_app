@@ -1,5 +1,5 @@
 /* Screens: home, formulas, quiz, progress, and a session (revision or quiz) over them. */
-const VIEWS=['home','formulas','quiz','progress'];
+const VIEWS=['home','formulas','quiz','plan','progress'];
 let view='home',stale=true,ses=null;
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const pool=()=>chaptersOf().flatMap(c=>c.f);
@@ -11,7 +11,7 @@ function go(v,push=true){
   view=v;if(push&&location.hash!=='#'+v)location.hash=v;
   for(const x of VIEWS){$('v-'+x).hidden=x!==v}
   all('#tabs [data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('picker').hidden=v==='progress'||v==='home';render();scrollTo(0,0);
+  $('picker').hidden=v==='progress'||v==='home'||v==='plan';render();scrollTo(0,0);
 }
 function render(){
   if(!chaptersOf().length)S.sub='P';
@@ -20,7 +20,7 @@ function render(){
   all('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===S.sub));all('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.c));all('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.b));
   $('boards').hidden=S.c!=='10';all('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.goal===S.goal));
   $('who').innerHTML=`Class ${S.c}${S.c==='10'?(S.b==='C'?' · CBSE':' · Kerala State'):''}<span>Change</span>`;
-  if(view==='home')home();if(view==='formulas'&&stale)draw();if(view==='quiz')quizHome();if(view==='progress')progress();
+  if(view==='home')home();if(view==='formulas'&&stale)draw();if(view==='quiz')quizHome();if(view==='plan')planScreen();if(view==='progress')progress();
 }
 function pick(){S.scope='';S.q=$('q').value='';stale=true;halt();save();render();if(view==='home')diagram()}
 
@@ -148,6 +148,7 @@ function finish(){
 
 /* ---- Progress ---- */
 function progress(){
+  dashboard();
   const t=dayNo(),days=[...Array(14)].map((_,i)=>DAYS[t-13+i]||{n:0,ok:0}),top=Math.max(10,...days.map(d=>d.n)),st=streak(),week=days.slice(-7),wn=week.reduce((a,d)=>a+d.n,0),wo=week.reduce((a,d)=>a+d.ok,0);
   $('streak').textContent=st;$('streakl').textContent=st===1?'day in a row':'days in a row';$('weekn').textContent=wn;$('weekp').textContent=wn?Math.round(wo/wn*100)+'%':'–';
   $('days').innerHTML=days.map((d,i)=>{const x=new Date();x.setDate(x.getDate()-13+i);return`<div title="${x.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}: ${d.n} answers, ${d.ok} right"><span>${d.n||''}</span><i style="height:${d.n/top*100}%"><b style="height:${d.n?d.ok/d.n*100:0}%"></b></i><small>${i%2?x.getDate():''}</small></div>`}).join('');
@@ -159,7 +160,7 @@ function progress(){
 
 /* ---- Start ---- */
 function wire(){
-  voiceControls();$('sayray').innerHTML=ICON;$('saycon').innerHTML=ICON+'Read aloud';
+  voiceControls();wirePlan();$('sayray').innerHTML=ICON;$('saycon').innerHTML=ICON+'Read aloud';
   onhashchange=()=>{const v=location.hash.slice(1)||'home';if(ses){closeSession()}if(v!==view)go(v,false)};
   $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
   all('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;pick()});all('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;pick()});all('[data-b]').forEach(b=>b.onclick=()=>{S.b=b.dataset.b;pick()});
