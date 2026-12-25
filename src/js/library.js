@@ -1,6 +1,6 @@
 /* Reads the content files into chapters and formulas, and draws formulas. */
 /* Raise CONTENT.version with every correction. Set reviewed to true only after teacher approval. */
-const CONTENT={version:'2026.12.25',reviewed:false};
+const CONTENT={version:'2026.12.25.2',reviewed:false};
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CH=[];
@@ -30,6 +30,8 @@ function fit(root){
   over().map(e=>[e,e.clientWidth/e.scrollWidth]).forEach(([e,r])=>e.style.fontSize=Math.max(11,Math.floor(parseFloat(getComputedStyle(e).fontSize)*r*10)/10-.2)+'px');
 }
 
+/* Worked examples, by formula id */
+const EX=new Map();{let ch='';for(const l of(window.EXAMPLES||'').trim().split('\n')){if(!l)continue;if(l[0]==='#'){ch=l.slice(1).trim();continue}const[name,q,steps,ans,check]=l.split(';;').map(s=>s.trim());EX.set(ch+':'+name,{q,steps:steps.split(' | '),ans,check})}}
 const drawn=new Map();
 const formula=f=>{if(!drawn.has(f.id))drawn.set(f.id,math(show(f.tex)));return drawn.get(f.id)};
 /* The chapters for one subject, class and board */

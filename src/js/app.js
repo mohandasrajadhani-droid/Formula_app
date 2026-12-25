@@ -31,7 +31,7 @@ function home(){
   $('due').textContent=due?`${plural(due,'formula')} to revise`:m.seen===0?`Start with ${plural(fresh,'formula')}`:fresh?'Learn new formulas':'All caught up';
   $('duesub').textContent=(!d&&!m.seen&&!st?'Look, recall, then check. Each formula comes back on the right day.':left>0?`${left} more to reach today’s goal.`:'Daily goal reached.')+(st>1?` ${st} days in a row.`:'');
   $('start').textContent=due?'Revise now':fresh?(m.seen?'Learn new':'Start'):'Practise anyway';
-  $('chaps').innerHTML=chaptersOf().map(c=>{const x=mastery(c.f);return`<li><button class="open" data-open="${c.id}"><strong>${c.n}. ${esc(c.t)}</strong>${meter(x)}<span>${x.fam} of ${x.n} learnt</span></button></li>`}).join('');
+  $('chaps').innerHTML=chaptersOf().map(c=>{const x=mastery(c.f);return`<li><button class="open" data-open="${c.id}"><strong>${c.n}. ${esc(c.t)}</strong>${meter(x)}<span>${x.fam} of ${x.n} learnt</span></button><button data-learn="${c.id}" aria-label="Learn ${esc(c.t)}">Learn</button></li>`}).join('');
 }
 function openSetup(first){$('sth').textContent=first?'Welcome':'Your class';$('stp').textContent=first?'Choose your class and a daily goal. You can change them any time.':'';$('stp').hidden=!first;$('stgo').textContent=first?'Start learning':'Done';$('setup').showModal()}
 const pic=()=>({P:lens,C:ph,M:circle})[S.sub]();
@@ -48,7 +48,7 @@ function draw(){
   const chs=(q?CH:chaptersOf()).map(c=>({...c,f:c.f.filter(f=>(!S.only||S.stars.includes(f.id))&&words.every(w=>f.find.includes(w)))})).filter(c=>c.f.length);
   const n=chs.reduce((a,c)=>a+c.f.length,0);
   if(q){let room=120;for(const c of chs){c.f=c.f.slice(0,room);room-=c.f.length}for(let i=chs.length;i--;)if(!chs[i].f.length)chs.splice(i,1)}
-  $('list').innerHTML=chs.map(c=>`<section id="${c.id}"><div class="ch"><h2>${c.n}. ${esc(c.t)}</h2><span>${q?where(c):plural(c.f.length,'formula')}</span><span class="chb"><button data-cq="${c.id}">Quiz</button><button data-read="${c.id}">${ICON}Read chapter</button></span></div><div class="grid">${c.f.map(f=>{const on=S.stars.includes(f.id);return`<div class="f" data-f="${esc(f.id)}"><h3><button class="more" aria-label="Details of ${esc(f.name)}">${esc(f.name)}</button>${f.x?' <span class="x">Extra</span>':''}<small class="lv" data-l="${level(f)}">${LEVELS[level(f)]}</small></h3><button class="sp" aria-label="Hear ${esc(f.name)}">${ICON}</button><button class="st" aria-pressed="${on}" aria-label="Star ${esc(f.name)}">${on?'★':'☆'}</button>${S.prac?'<button class="show">Show formula</button>':''}<div class="m"${S.prac?' hidden':''}>${formula(f)}</div><div class="w"${S.prac||!S.words?' hidden':''}>${esc(plain(f.say))}</div><div class="n"${S.prac?' hidden':''}>${sb(f.note)}</div></div>`}).join('')}</div></section>`).join('')||`<p class="empty">${S.only&&!q?'No starred formulas here yet. Tap ☆ beside a formula to add it.':'No formula matches. Try one word, such as “current” or “lens”.'}</p>`;
+  $('list').innerHTML=chs.map(c=>`<section id="${c.id}"><div class="ch"><h2>${c.n}. ${esc(c.t)}</h2><span>${q?where(c):plural(c.f.length,'formula')}</span><span class="chb"><button class="go" data-learn="${c.id}">Learn</button><button data-cq="${c.id}">Quiz</button><button data-read="${c.id}">${ICON}Read chapter</button></span></div><div class="grid">${c.f.map(f=>{const on=S.stars.includes(f.id);return`<div class="f" data-f="${esc(f.id)}"><h3><button class="more" aria-label="Details of ${esc(f.name)}">${esc(f.name)}</button>${f.x?' <span class="x">Extra</span>':''}<small class="lv" data-l="${level(f)}">${LEVELS[level(f)]}${EX.has(f.id)?'<i> · Example</i>':''}</small></h3><button class="sp" aria-label="Hear ${esc(f.name)}">${ICON}</button><button class="st" aria-pressed="${on}" aria-label="Star ${esc(f.name)}">${on?'★':'☆'}</button>${S.prac?'<button class="show">Show formula</button>':''}<div class="m"${S.prac?' hidden':''}>${formula(f)}</div><div class="w"${S.prac||!S.words?' hidden':''}>${esc(plain(f.say))}</div><div class="n"${S.prac?' hidden':''}>${sb(f.note)}</div></div>`}).join('')}</div></section>`).join('')||`<p class="empty">${S.only&&!q?'No starred formulas here yet. Tap ☆ beside a formula to add it.':'No formula matches. Try one word, such as “current” or “lens”.'}</p>`;
   fit($('list'));
   $('info').textContent=q?`${n} found in all subjects and classes${n>120?'. Showing the first 120; add a word to narrow it.':''}`:'';
   $('jump').innerHTML='<option value="">Go to chapter…</option>'+chs.map(c=>`<option value="${c.id}">${c.n}. ${esc(c.t)}</option>`).join('');
@@ -58,7 +58,7 @@ function draw(){
 const openChapter=id=>{if(S.q||S.only){S.q=$('q').value='';S.only=false;stale=true}go('formulas');$(id)?.scrollIntoView()};
 function detail(f){
   const c=cardOf(f),d=c?c.due-dayNo():0;$('dlg').dataset.f=f.id;
-  $('dbody').innerHTML=`<p class="soft">${where(f.ch)}, ${f.ch.n}. ${esc(f.ch.t)}</p><h2>${esc(f.name)}</h2><div class="m big">${formula(f)}</div><p>${esc(plain(f.say))}</p><p class="soft">${sb(f.note)}</p><p class="soft">${c?`${LEVELS[level(f)]}. ${plural(c.right,'time')} right, ${c.wrong} wrong. ${d<=0?'Due today.':`Comes back in ${plural(d,'day')}.`}`:'Not started yet.'}</p><p class="soft">Formula ID ${f.code}</p>`;
+  $('dbody').innerHTML=`<p class="soft">${where(f.ch)}, ${f.ch.n}. ${esc(f.ch.t)}</p><h2>${esc(f.name)}</h2><div class="m big">${formula(f)}</div><p>${esc(plain(f.say))}</p><p class="soft">${sb(f.note)}</p>${exBox(f)}<p class="soft">${c?`${LEVELS[level(f)]}. ${plural(c.right,'time')} right, ${c.wrong} wrong. ${d<=0?'Due today.':`Comes back in ${plural(d,'day')}.`}`:'Not started yet.'}</p><p class="soft">Formula ID ${f.code}</p>`;
   $('dstar').textContent=S.stars.includes(f.id)?'Remove star':'Star';$('drep').hidden=true;$('dlg').showModal();fit($('dbody'));
 }
 
@@ -83,11 +83,17 @@ function startRevision(){let l=revisionList(pool(),Math.max(10,S.goal),Math.min(
 function openSession(s){halt();ses=s;document.body.classList.add('busy');$('ses').hidden=false;step()}
 function closeSession(back=true){halt();if(ses?.mode==='quiz'&&ses.i<ses.qs.length&&ses.i>0)saveQuiz();ses=null;stale=true;document.body.classList.remove('busy');$('ses').hidden=true;if(back){render();scrollTo(0,0)}}
 const saveQuiz=()=>{if(ses.saved)return;ses.saved=true;QUIZZES.push({t:Date.now(),sub:S.sub,c:S.c,b:S.b,name:ses.name,n:ses.i,ok:ses.ok});QUIZZES=QUIZZES.slice(-200);save()};
+const exBody=(e,hide)=>`<p>${esc(e.q)}</p><ol>${e.steps.map(s=>`<li${hide?' hidden':''}>${esc(s)}</li>`).join('')}</ol><p class="exa"${hide?' hidden':''}><strong>Answer:</strong> ${esc(e.ans)}</p>`;
+const exBox=f=>EX.has(f.id)?`<details class="ex"><summary>Worked example</summary>${exBody(EX.get(f.id))}</details>`:'';
+const startLearn=c=>openSession({mode:'learn',name:c.t,ch:c,qs:c.f.map(f=>({f})),i:0,ok:0,bad:[]});
 const answer=f=>`<div class="ans" data-f="${esc(f.id)}"><h3>${esc(f.name)}</h3><div class="m big">${formula(f)}</div><p>${esc(plain(f.say))}</p><p class="soft">${sb(f.note)}</p></div>`;
 function step(){
   const s=ses,q=s.qs[s.i];$('sbar').style.width=s.i/s.qs.length*100+'%';$('scount').textContent=q?`${s.i+1} of ${s.qs.length}`:s.name;scrollTo(0,0);
   if(!q)return finish();
-  if(q.intro){$('sbody').innerHTML=`<p class="soft">New: ${q.f.ch.n}. ${esc(q.f.ch.t)}</p>${answer(q.f)}<p>Read it, and say it once. You will be asked for it shortly.</p>`;$('sfoot').innerHTML=`<button data-a="hear">${ICON}Hear it</button><button class="go" data-a="next">Next</button>`}
+  if(s.mode==='learn'){const e=EX.get(q.f.id),last=s.i+1===s.qs.length;
+    $('sbody').innerHTML=`<p class="soft">${q.f.ch.n}. ${esc(q.f.ch.t)}</p>${answer(q.f)}${e?`<div class="ex"><h3>Worked example</h3>${exBody(e,true)}</div>`:''}`;
+    $('sfoot').innerHTML=`<button data-a="hear" aria-label="Hear it">${ICON}</button>`+(e?'<button class="go" data-a="exstep">Show first step</button>':`<button class="go" data-a="next">${last?'Finish':'Next formula'}</button>`)}
+  else if(q.intro){$('sbody').innerHTML=`<p class="soft">New: ${q.f.ch.n}. ${esc(q.f.ch.t)}</p>${answer(q.f)}${exBox(q.f)}<p>Read it, and say it once. You will be asked for it shortly.</p>`;$('sfoot').innerHTML=`<button data-a="hear">${ICON}Hear it</button><button class="go" data-a="next">Next</button>`}
   else if(s.mode==='cards'){$('sbody').innerHTML=`<p class="soft">${q.f.ch.n}. ${esc(q.f.ch.t)}</p><h2 class="ask">${esc(q.f.name)}</h2><p>Say or write the ${kind(q.f.tex)==='reaction'?'equation':'formula'}, then check.</p>`;$('sfoot').innerHTML='<button class="go" data-a="reveal">Show answer</button>'}
   else{const n=q.type==='name';
     $('sbody').innerHTML=(n?`<h2 class="ask">${esc(q.f.name)}</h2><p>Which one is it?</p>`:`<div class="m big q" data-f="${esc(q.f.id)}">${formula(q.f)}</div><p>What is this?</p>`)+`<div class="opts">${q.options.map((o,i)=>`<button data-o="${i}" data-f="${esc(o.id)}">${n?`<span class="m">${formula(o)}</span>`:esc(o.name)}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>`;$('sfoot').innerHTML=''}
@@ -106,6 +112,10 @@ function act(e){
     if(!q.repeat){grade(q.f,g);if(g==='knew')s.ok++;else s.bad.push(q.f)}
     if(g==='forgot'&&!s.again.has(q.f.id)){s.again.add(q.f.id);s.qs.push({f:q.f,repeat:true})} // once more at the end
     halt();s.i++;step()}
+  if(a==='exstep'){const box=$('sbody').querySelector('.ex'),h=box.querySelector('li[hidden]'); // one step per tap, then the answer
+    if(h){h.hidden=false;b.textContent=box.querySelector('li[hidden]')?'Next step':'Show answer';h.scrollIntoView({block:'nearest'})}
+    else{const an=box.querySelector('.exa');an.hidden=false;b.dataset.a='next';b.textContent=s.i+1<s.qs.length?'Next formula':'Finish';an.scrollIntoView({block:'nearest'})}}
+  if(a==='quizch')return startQuiz(s.ch.f,s.ch.t,10);
   if(a==='hear')play([itemOf(q.f)]);
   if(a==='next'){halt();s.i++;step()}
   if(a==='retry')openSession({mode:'quiz',name:'Mistakes again',qs:s.bad.map(f=>question(f,pool())).filter(Boolean),i:0,ok:0,bad:[]});
@@ -113,6 +123,7 @@ function act(e){
   if(a==='done')closeSession();
 }
 function finish(){
+  if(ses.mode==='learn'){const n=ses.qs.length,e=ses.qs.filter(q=>EX.has(q.f.id)).length;$('sbody').innerHTML=`<h2 class="ask">Chapter covered</h2><p>You went through ${plural(n,'formula')}${e?` and ${plural(e,'worked example')}`:''} in ${esc(ses.name)}. Now test what stayed.</p>`;$('sfoot').innerHTML='<button data-a="done">Done</button><button class="go" data-a="quizch">Quiz this chapter</button>';return}
   const s=ses,quiz=s.mode==='quiz',n=quiz?s.qs.length:s.qs.filter(q=>!q.repeat&&!q.intro).length;if(quiz)saveQuiz();
   $('sbody').innerHTML=`<p class="score">${s.ok}<small> of ${n} ${quiz?'correct':'known'}</small></p><p class="soft">${doneToday()>=S.goal?`Daily goal reached: ${doneToday()} done today.`:`Today: ${doneToday()} of ${S.goal}.`}</p>${s.bad.length?`<h2>Look at these again</h2><div class="bad">${s.bad.map(answer).join('')}</div>`:`<p>${quiz?'Every answer was right.':'You knew them all.'} They will come back later, further apart each time.</p>`}`;fit($('sbody'));
   $('sfoot').innerHTML=`${quiz&&s.bad.length?'<button data-a="retry">Retry mistakes</button>':'<button data-a="more">Go again</button>'}<button class="go" data-a="done">Done</button>`;
@@ -137,13 +148,14 @@ function wire(){
   all('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;pick()});all('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;pick()});all('[data-b]').forEach(b=>b.onclick=()=>{S.b=b.dataset.b;pick()});
   $('start').onclick=startRevision;$('who').onclick=()=>openSetup(false);$('stgo').onclick=()=>$('setup').close();$('setup').onclose=()=>{S.setup=true;save();render()};
   all('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal;save();render()});
-  $('chaps').onclick=e=>{const o=e.target.closest('[data-open]'),q=e.target.closest('[data-quiz]');if(o)openChapter(o.dataset.open);if(q){const c=CH.find(c=>c.id===q.dataset.quiz);startQuiz(c.f,c.t,10)}};
+  $('chaps').onclick=e=>{const o=e.target.closest('[data-open]'),q=e.target.closest('[data-quiz]');const ln=e.target.closest('[data-learn]');if(ln)startLearn(CH.find(c=>c.id===ln.dataset.learn));if(o)openChapter(o.dataset.open);if(q){const c=CH.find(c=>c.id===q.dataset.quiz);startQuiz(c.f,c.t,10)}};
   $('u').oninput=e=>{S[{P:'u',C:'ph',M:'th'}[S.sub]]=+e.target.value;pic();save()};$('cvx').onclick=()=>{S.cx=true;lens();save()};$('ccv').onclick=()=>{S.cx=false;lens();save()};
   $('sayray').onclick=()=>play([{name:'Diagram result',el:null,text:note($('read').textContent.replace(/ cm/g,' centimetres').replace('u = −15 centimetres:','u = −15 centimetres.'),S.sub)}]);
   $('words').onclick=()=>{S.words=!S.words;save();draw()};$('prac').onclick=()=>{S.prac=!S.prac;save();draw()};$('star').onclick=()=>{S.only=!S.only;save();draw()};
   let tm;$('q').oninput=e=>{S.q=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{save();draw()},180)};
   $('jump').onchange=e=>{$(e.target.value)?.scrollIntoView();e.target.value=''};
   $('list').onclick=e=>{const x=s=>e.target.closest(s),card=x('.f'),rd=x('[data-read]'),cq=x('[data-cq]'),f=card&&byId.get(card.dataset.f);
+    const ln=x('[data-learn]');if(ln)return startLearn(CH.find(c=>c.id===ln.dataset.learn));
     if(cq){const c=CH.find(c=>c.id===cq.dataset.cq);return startQuiz(c.f,c.t,10)}
     if(rd)return play([...$(rd.dataset.read).querySelectorAll('.f')].map(item),rd.dataset.read);if(!f)return;
     if(x('.sp'))play([item(card)]);else if(x('.st')){const on=star(f),b=x('.st');b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆'}else if(x('.show'))reveal(card);else if(x('.more'))detail(f)};

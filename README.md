@@ -17,6 +17,8 @@ Files are in `src/content`. A line is `name ;; TeX ;; note ;; spoken words (opti
 2. Run `npm test`. It checks every formula, ID, spoken line and quiz question.
 3. Push. Phones with the web app offer the update by themselves.
 
+Worked examples are in `src/content/examples.js`: `formula name ;; question ;; step | step ;; answer ;; check`. The check is a small calculation that `npm test` runs to confirm the arithmetic.
+
 **Keep names and order.** A formula's name is how each phone remembers progress on it, and its position gives the ID used in the review sheet. Add new formulas at the end of a chapter.
 
 Set `reviewed:true` in `src/js/library.js` only after teachers have approved the content. It removes the notice on the home screen.
