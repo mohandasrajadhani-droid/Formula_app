@@ -191,4 +191,36 @@ Cone, curved surface ;; Unrolled, the curved part is a sector whose radius is th
 # maths-c10k13
 Mean ;; The mean is the value each would have if the total were shared equally. ;; Add the values and divide by how many there are.
 Median of raw data ;; The median is the middle value when the values are in order. ;; Sort first, then pick the third of the five.
+# acc-c11b3
+Straight line depreciation ;; A business spreads the cost of a machine evenly over the years it will use it. ;; The charge is the same each year, so the cost less scrap is divided by the life.
+Rate of depreciation, straight line ;; The yearly charge is being stated as a percentage of cost. ;; Straight line rates are worked on original cost.
+Written down value depreciation ;; A higher charge falls in early years and it reduces each year. ;; The rate applies to the book value left, not to cost.
+Written down value rate ;; The book value must shrink by the same ratio each year until only scrap is left. ;; Two equal reductions multiply, so a square root finds one year's ratio.
+Profit or loss on sale of an asset ;; An old machine leaves the books and cash comes in. ;; What matters is the difference from book value, not from the original cost.
+# acc-c12b1
+Interest on capital ;; A partner is rewarded for money kept in the firm for part of a year. ;; Interest grows with the amount, the rate and the time.
+Interest on drawings ;; A partner takes money out in equal monthly amounts. ;; The average period saves working out each withdrawal separately.
+# acc-c12b2
+Sacrificing ratio ;; A new partner's share has to come from the old partners. ;; Old share less new share shows what each gave up.
+Gaining ratio ;; A retiring partner's share passes to those who stay. ;; New share less old share shows what each received.
+Goodwill by average profit ;; The firm's earning reputation is priced from past profits. ;; The buyer pays for a chosen number of years of typical profit.
+Normal profit ;; This is what the same money would earn in a similar business. ;; It is a return rate applied to the capital used.
+Super profit ;; The firm earns more than a similar business would. ;; Only the extra is credited to goodwill.
+Goodwill by super profit ;; The buyer pays for the extra earnings for a few years. ;; The extra profit is multiplied by the years' purchase.
+Goodwill by capitalising average profit ;; We ask how much capital would normally earn this profit. ;; Capital beyond the actual net assets is goodwill.
+Goodwill by capitalising super profit ;; We ask how much capital the extra profit is worth. ;; Dividing by the normal rate turns a yearly amount into capital.
+# acc-c12b5
+Current ratio ;; A lender asks whether short-term assets can cover short-term dues. ;; It compares all current assets with current liabilities.
+Quick ratio ;; Dues may need paying before stock can be sold. ;; Inventory and prepaid expenses are left out as they are not quick cash.
+Debt to equity ratio ;; A lender compares borrowed funds with the owners' funds. ;; It shows how far the business leans on long-term debt.
+Proprietary ratio ;; We ask what part of the assets the owners have financed. ;; Owners' funds are compared with total assets.
+Interest coverage ratio ;; A lender asks how safely profit covers the interest. ;; Profit before interest and tax is what is available to pay it.
+Inventory turnover ratio ;; The owner wants to know how fast stock is sold and replaced. ;; Cost is compared with stock because both are valued at cost.
+Trade receivables turnover ratio ;; The business checks how often it collects its credit sales. ;; Only credit revenue creates receivables.
+Average collection period ;; Turnover is easier to judge as a number of days. ;; The year is divided by the number of collections.
+Gross profit ratio ;; The margin on goods is measured before other expenses. ;; Gross profit is stated per 100 of revenue.
+Operating ratio ;; It shows how much of each 100 of revenue goes on running the business. ;; Cost of goods and operating expenses are both running costs.
+Operating profit ratio ;; It is the part of revenue left after running costs. ;; It and the operating ratio together make 100.
+Net profit ratio ;; It shows the final earnings from revenue. ;; Net profit is stated per 100 of revenue.
+Return on investment ;; It measures what all the long-term money earns. ;; Profit before interest belongs to both lenders and owners.
 `;

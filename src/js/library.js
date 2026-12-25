@@ -1,6 +1,6 @@
 /* Reads the content files into chapters and formulas, and draws formulas. */
 /* Raise CONTENT.version with every correction. Set reviewed to true only after teacher approval. */
-const CONTENT={version:'2026.12.25.8',reviewed:false};
+const CONTENT={version:'2026.12.25.9',reviewed:false};
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CH=[];
@@ -47,3 +47,6 @@ function textbook(c){const[code,cut]=NCERT[c.sub+c.c],part=cut?(+c.n>cut?2:1):''
 function links(f){const c=f.ch,q=`${f.name} ${c.t} class ${c.c} ${SUBJ[c.sub]}${c.b==='K'?' Kerala SCERT':''}`,u=encodeURIComponent,yt=s=>'https://www.youtube.com/results?search_query='+u(s);
   return[['Videos on YouTube',yt(q+' explained')],['Videos in Malayalam',yt(q+' Malayalam')],['Web pages',`https://www.google.com/search?q=${u(q+' formula explained')}`],
   c.b==='K'?['Samagra, Kerala school portal','https://samagra.kite.kerala.gov.in/']:NCERT[c.sub+c.c]?['NCERT textbook chapter',textbook(c)]:['NCERT textbooks','https://ncert.nic.in/textbook.php']]}
+
+/* Key points by chapter id, common mistakes by formula id */
+const KEYS=new Map(),MIS=new Map();{let ch='';for(const l of(window.NOTES||'').trim().split('\n')){if(!l)continue;if(l[0]==='#')ch=l.slice(1).trim();else if(l[0]==='!')KEYS.set(ch,[...(KEYS.get(ch)||[]),l.slice(1).trim()]);else{const[n,m]=l.split(';;').map(s=>s.trim());MIS.set(ch+':'+n,m)}}}

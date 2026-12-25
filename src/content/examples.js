@@ -192,4 +192,36 @@ Cone, curved surface ;; A cone has radius 3 cm and height 4 cm. Find its curved 
 # maths-c10k13
 Mean ;; Find the mean of 12, 15, 18, 20 and 25. ;; Sum = 90 | Number of values = 5 ;; Mean = 18 ;; near((12+15+18+20+25)/5,18)
 Median of raw data ;; Find the median of 7, 3, 9, 5 and 11. ;; In order: 3, 5, 7, 9, 11 | The middle value is the third one ;; Median = 7 ;; near([7,3,9,5,11].sort((a,b)=>a-b)[2],7)
+# acc-c11b3
+Straight line depreciation ;; A machine costs ₹1,10,000. Its scrap value is ₹10,000 and its useful life is 10 years. Find the yearly depreciation. ;; Depreciable amount = 1,10,000 − 10,000 = 1,00,000 | 1,00,000 ÷ 10 ;; ₹10,000 a year. ;; near((110000-10000)/10,10000)
+Rate of depreciation, straight line ;; Yearly depreciation is ₹10,000 on a machine costing ₹1,10,000. Find the rate. ;; 10,000 ÷ 1,10,000 × 100 ;; 9.09% of cost. ;; near(10000/110000*100,9.0909,.001)
+Written down value depreciation ;; A machine of ₹1,00,000 is depreciated at 10% on the written down value. Find the second year's charge. ;; Year 1: 10% of 1,00,000 = 10,000 | Book value = 90,000 | Year 2: 10% of 90,000 ;; ₹9,000. ;; near(100000*.9*.1,9000)
+Written down value rate ;; An asset costing ₹10,000 is to reach a scrap value of ₹8,100 in 2 years. Find the rate. ;; S ÷ C = 0.81 | Square root = 0.9 | (1 − 0.9) × 100 ;; 10% a year. ;; near((1-Math.sqrt(8100/10000))*100,10)
+Profit or loss on sale of an asset ;; A machine with a book value of ₹72,900 is sold for ₹80,000. Find the result. ;; 80,000 − 72,900 ;; A profit of ₹7,100. ;; near(80000-72900,7100)
+# acc-c12b1
+Interest on capital ;; Capital is ₹2,00,000 and interest is 8% a year. Find the interest for 9 months. ;; 2,00,000 × 8/100 × 9/12 ;; ₹12,000. ;; near(200000*.08*9/12,12000)
+Interest on drawings ;; A partner draws ₹5,000 at the start of each month for a year. Interest is 12% a year. Find the interest. ;; Total drawings = 60,000 | Average months = 6.5 | 60,000 × 12/100 × 6.5/12 ;; ₹3,900. ;; near(60000*.12*6.5/12,3900)
+# acc-c12b2
+Sacrificing ratio ;; A and B share 3 : 2. C is admitted and the new ratio is 2 : 2 : 1. Find the sacrifice. ;; A: 3/5 − 2/5 = 1/5 | B: 2/5 − 2/5 = 0 ;; Only A sacrifices, 1/5 share. ;; near(3/5-2/5,1/5)
+Gaining ratio ;; A, B and C share 3 : 2 : 1. C retires and A and B then share equally. Find the gain. ;; A: 1/2 − 3/6 = 0 | B: 1/2 − 2/6 = 1/6 ;; Only B gains, 1/6 share. ;; near(1/2-2/6,1/6)
+Goodwill by average profit ;; Profits of three years are ₹40,000, ₹50,000 and ₹60,000. Value goodwill at 2 years' purchase. ;; Average = 1,50,000 ÷ 3 = 50,000 | 50,000 × 2 ;; ₹1,00,000. ;; near((40000+50000+60000)/3*2,100000)
+Normal profit ;; Capital employed is ₹3,00,000 and the normal rate of return is 10%. Find the normal profit. ;; 3,00,000 × 10/100 ;; ₹30,000. ;; near(300000*.1,30000)
+Super profit ;; Average profit is ₹50,000 and normal profit is ₹30,000. Find the super profit. ;; 50,000 − 30,000 ;; ₹20,000. ;; near(50000-30000,20000)
+Goodwill by super profit ;; Super profit is ₹20,000. Value goodwill at 3 years' purchase. ;; 20,000 × 3 ;; ₹60,000. ;; near(20000*3,60000)
+Goodwill by capitalising average profit ;; Average profit is ₹50,000, the normal rate is 10% and net assets are ₹4,20,000. Find goodwill. ;; Capitalised value = 50,000 × 100 ÷ 10 = 5,00,000 | 5,00,000 − 4,20,000 ;; ₹80,000. ;; near(50000*100/10-420000,80000)
+Goodwill by capitalising super profit ;; Super profit is ₹20,000 and the normal rate is 10%. Find goodwill. ;; 20,000 × 100 ÷ 10 ;; ₹2,00,000. ;; near(20000*100/10,200000)
+# acc-c12b5
+Current ratio ;; Current assets are ₹3,00,000 and current liabilities ₹1,50,000. Find the current ratio. ;; 3,00,000 ÷ 1,50,000 ;; 2 : 1. ;; near(300000/150000,2)
+Quick ratio ;; Current assets are ₹3,00,000, including inventory ₹1,20,000 and prepaid expenses ₹30,000. Current liabilities are ₹1,50,000. Find the quick ratio. ;; Quick assets = 3,00,000 − 1,20,000 − 30,000 = 1,50,000 | 1,50,000 ÷ 1,50,000 ;; 1 : 1. ;; near((300000-120000-30000)/150000,1)
+Debt to equity ratio ;; Long-term debt is ₹4,00,000 and shareholders' funds ₹2,00,000. Find the ratio. ;; 4,00,000 ÷ 2,00,000 ;; 2 : 1. ;; near(400000/200000,2)
+Proprietary ratio ;; Shareholders' funds are ₹2,00,000 and total assets ₹8,00,000. Find the ratio. ;; 2,00,000 ÷ 8,00,000 ;; 0.25 : 1, or 25%. ;; near(200000/800000,.25)
+Interest coverage ratio ;; Profit before interest and tax is ₹2,40,000 and interest on long-term debt is ₹40,000. Find the coverage. ;; 2,40,000 ÷ 40,000 ;; 6 times. ;; near(240000/40000,6)
+Inventory turnover ratio ;; Cost of revenue from operations is ₹6,00,000. Opening inventory is ₹80,000 and closing ₹1,20,000. Find the turnover. ;; Average inventory = 1,00,000 | 6,00,000 ÷ 1,00,000 ;; 6 times. ;; near(600000/((80000+120000)/2),6)
+Trade receivables turnover ratio ;; Net credit revenue is ₹7,30,000 and average trade receivables ₹1,00,000. Find the turnover. ;; 7,30,000 ÷ 1,00,000 ;; 7.3 times. ;; near(730000/100000,7.3)
+Average collection period ;; Trade receivables turnover is 7.3 times. Find the collection period. ;; 365 ÷ 7.3 ;; 50 days. ;; near(365/7.3,50)
+Gross profit ratio ;; Revenue from operations is ₹8,00,000 and gross profit ₹2,00,000. Find the ratio. ;; 2,00,000 ÷ 8,00,000 × 100 ;; 25%. ;; near(200000/800000*100,25)
+Operating ratio ;; Revenue is ₹8,00,000, cost of revenue ₹6,00,000 and operating expenses ₹80,000. Find the operating ratio. ;; 6,00,000 + 80,000 = 6,80,000 | 6,80,000 ÷ 8,00,000 × 100 ;; 85%. ;; near(680000/800000*100,85)
+Operating profit ratio ;; The operating ratio is 85%. Find the operating profit ratio. ;; 100 − 85 ;; 15%. ;; near(100-85,15)
+Net profit ratio ;; Net profit is ₹80,000 and revenue from operations ₹8,00,000. Find the ratio. ;; 80,000 ÷ 8,00,000 × 100 ;; 10%. ;; near(80000/800000*100,10)
+Return on investment ;; Profit before interest and tax is ₹2,40,000 and capital employed ₹12,00,000. Find the return. ;; 2,40,000 ÷ 12,00,000 × 100 ;; 20%. ;; near(240000/1200000*100,20)
 `;
