@@ -58,7 +58,7 @@ function draw(){
 const openChapter=id=>{if(S.q||S.only){S.q=$('q').value='';S.only=false;stale=true}go('formulas');$(id)?.scrollIntoView()};
 function detail(f){
   const c=cardOf(f),d=c?c.due-dayNo():0;$('dlg').dataset.f=f.id;
-  $('dbody').innerHTML=`<p class="soft">${where(f.ch)}, ${f.ch.n}. ${esc(f.ch.t)}</p><h2>${esc(f.name)}</h2><div class="m big">${formula(f)}</div><p>${esc(plain(f.say))}</p><p class="soft">${sb(f.note)}</p>${exBox(f)}<p class="soft">${c?`${LEVELS[level(f)]}. ${plural(c.right,'time')} right, ${c.wrong} wrong. ${d<=0?'Due today.':`Comes back in ${plural(d,'day')}.`}`:'Not started yet.'}</p><p class="soft">Formula ID ${f.code}</p>`;
+  $('dbody').innerHTML=`<p class="soft">${where(f.ch)}, ${f.ch.n}. ${esc(f.ch.t)}</p><h2>${esc(f.name)}</h2><div class="m big">${formula(f)}</div><p>${esc(plain(f.say))}</p><p class="soft">${sb(f.note)}</p>${exBox(f)}${moreBox(f)}<p class="soft">${c?`${LEVELS[level(f)]}. ${plural(c.right,'time')} right, ${c.wrong} wrong. ${d<=0?'Due today.':`Comes back in ${plural(d,'day')}.`}`:'Not started yet.'}</p><p class="soft">Formula ID ${f.code}</p>`;
   $('dstar').textContent=S.stars.includes(f.id)?'Remove star':'Star';$('drep').hidden=true;$('dlg').showModal();fit($('dbody'));
 }
 
@@ -85,13 +85,14 @@ function closeSession(back=true){halt();if(ses?.mode==='quiz'&&ses.i<ses.qs.leng
 const saveQuiz=()=>{if(ses.saved)return;ses.saved=true;QUIZZES.push({t:Date.now(),sub:S.sub,c:S.c,b:S.b,name:ses.name,n:ses.i,ok:ses.ok});QUIZZES=QUIZZES.slice(-200);save()};
 const exBody=(e,hide)=>`<p>${esc(e.q)}</p>${e.pic?`<p class="pic"><strong>What is going on:</strong> ${esc(e.pic)}</p><details class="why"><summary>Why this formula? Think first, then tap</summary><p>${esc(e.why)}</p></details>`:''}<ol>${e.steps.map(s=>`<li${hide?' hidden':''}>${esc(s)}</li>`).join('')}</ol><p class="exa"${hide?' hidden':''}><strong>Answer:</strong> ${esc(e.ans)}</p>`;
 const exBox=f=>EX.has(f.id)?`<details class="ex"><summary>Worked example</summary>${exBody(EX.get(f.id))}</details>`:'';
+const moreBox=f=>`<div class="know"><h3>Know more</h3><div>${links(f).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('')}</div><small>Opens outside the app and needs internet. Check what you find against your textbook.</small></div>`;
 const startLearn=c=>openSession({mode:'learn',name:c.t,ch:c,qs:c.f.map(f=>({f})),i:0,ok:0,bad:[]});
 const answer=f=>`<div class="ans" data-f="${esc(f.id)}"><h3>${esc(f.name)}</h3><div class="m big">${formula(f)}</div><p>${esc(plain(f.say))}</p><p class="soft">${sb(f.note)}</p></div>`;
 function step(){
   const s=ses,q=s.qs[s.i];$('sbar').style.width=s.i/s.qs.length*100+'%';$('scount').textContent=q?`${s.i+1} of ${s.qs.length}`:s.name;scrollTo(0,0);
   if(!q)return finish();
   if(s.mode==='learn'){const e=EX.get(q.f.id),last=s.i+1===s.qs.length;
-    $('sbody').innerHTML=`<p class="soft">${q.f.ch.n}. ${esc(q.f.ch.t)}</p>${answer(q.f)}${e?`<div class="ex"><h3>Worked example</h3>${exBody(e,true)}</div>`:''}`;
+    $('sbody').innerHTML=`<p class="soft">${q.f.ch.n}. ${esc(q.f.ch.t)}</p>${answer(q.f)}${e?`<div class="ex"><h3>Worked example</h3>${exBody(e,true)}</div>`:''}${moreBox(q.f)}`;
     $('sfoot').innerHTML=`<button data-a="hear" aria-label="Hear it">${ICON}</button>`+(e?'<button class="go" data-a="exstep">Show first step</button>':`<button class="go" data-a="next">${last?'Finish':'Next formula'}</button>`)}
   else if(q.intro){$('sbody').innerHTML=`<p class="soft">New: ${q.f.ch.n}. ${esc(q.f.ch.t)}</p>${answer(q.f)}${exBox(q.f)}<p>Read it, and say it once. You will be asked for it shortly.</p>`;$('sfoot').innerHTML=`<button data-a="hear">${ICON}Hear it</button><button class="go" data-a="next">Next</button>`}
   else if(s.mode==='cards'){$('sbody').innerHTML=`<p class="soft">${q.f.ch.n}. ${esc(q.f.ch.t)}</p><h2 class="ask">${esc(q.f.name)}</h2><p>Say or write the ${kind(q.f.tex)==='reaction'?'equation':'formula'}, then check.</p>`;$('sfoot').innerHTML='<button class="go" data-a="reveal">Show answer</button>'}

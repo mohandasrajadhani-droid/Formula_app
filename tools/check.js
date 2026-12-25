@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm'),R=__dirname+'/../',katex=require('katex');require('katex/contrib/mhchem');
 const c={katex,console,document:{addEventListener(){},getElementById(){},querySelectorAll:()=>[]},setTimeout:()=>1,clearTimeout(){},localStorage:{setItem(){},getItem(){}},indexedDB:{}};c.window=c;vm.createContext(c);
 let code='';for(const f of['content/physics','content/chemistry','content/maths','content/examples','content/explain','js/speech','js/constants','js/library','js/store','js/learn'])code+=fs.readFileSync(R+'src/'+f+'.js','utf8')+'\n';
-vm.runInContext(code+';Object.assign(globalThis,{CH,S,chaptersOf,askable,question,makeQuiz,grade,revisionList,isDue,level,DAYS,EX,dayNo,plain,byId,clash,CARDS,GAP,cardOf,streak,bare})',c);
+vm.runInContext(code+';Object.assign(globalThis,{CH,S,chaptersOf,askable,question,makeQuiz,grade,revisionList,isDue,level,DAYS,EX,links,dayNo,plain,byId,clash,CARDS,GAP,cardOf,streak,bare})',c);
 let bad=0;const err=(...a)=>{bad++;console.log('PROBLEM',...a)};
 const codes=new Set;
 for(const ch of c.CH)for(const f of ch.f){if(codes.has(f.code))err('same ID',f.code);codes.add(f.code);try{katex.renderToString(f.tex,{strict:false})}catch(e){err('formula',f.code,e.message)}if(!f.say||/\?[a-z]|undefined/.test(f.say))err('words',f.code,f.say)}
@@ -18,5 +18,6 @@ for(const sub of'PCM')for(const cl of['10','11','12'])for(const b of cl==='10'?[
 {const near=(a,b,t)=>Math.abs(a-b)<=(t??1e-9*Math.max(1,Math.abs(b)));let n=0,calc=0;
  for(const[id,e]of c.EX){n++;if(!c.byId.has(id))err('example for unknown formula',id);if(!e.q||!e.ans||!e.steps[0]||e.check===undefined)err('example incomplete',id);if(!e.pic||!e.why)err('example has no situation note',id);
   if(e.check!=='-'){calc++;let ok=false;try{ok=new Function('near','return('+e.check+')')(near)}catch(x){}if(ok!==true)err('example arithmetic',id,e.check)}}
+ for(const f of c.byId.values()){const l=c.links(f);if(l.length!==4||l.some(x=>!/^https:\/\/\S+$/.test(x[1])||/undefined|NaN/.test(x[1])))err('bad links',f.id)}
  console.log(n,'worked examples;',calc,'with arithmetic checked')}
 console.log(codes.size,'formulas checked;',bad?bad+' problems':'all good');process.exit(bad?1:0);

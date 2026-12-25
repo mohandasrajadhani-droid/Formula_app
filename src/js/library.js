@@ -1,6 +1,6 @@
 /* Reads the content files into chapters and formulas, and draws formulas. */
 /* Raise CONTENT.version with every correction. Set reviewed to true only after teacher approval. */
-const CONTENT={version:'2026.12.25.3',reviewed:false};
+const CONTENT={version:'2026.12.25.4',reviewed:false};
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CH=[];
@@ -39,3 +39,10 @@ const formula=f=>{if(!drawn.has(f.id))drawn.set(f.id,math(show(f.tex)));return d
 /* The chapters for one subject, class and board */
 const chaptersOf=(s=S)=>CH.filter(c=>c.sub===s.sub&&c.c===s.c&&(c.b==='B'||c.b===s.b));
 const where=c=>`Class ${c.c} ${SUBJ[c.sub]}${c.b==='C'?', CBSE':c.b==='K'?', Kerala':''}`;
+/* NCERT chapter PDF. Books in two parts: [code, last chapter of part 1] */
+const NCERT={'P10':['jesc1'],'C10':['jesc1'],'M10':['jemh1'],'P11':['keph',7],'P12':['leph',8],'C11':['kech',6],'C12':['lech',5],'M11':['kemh1'],'M12':['lemh',6]};
+function textbook(c){const[code,cut]=NCERT[c.sub+c.c],part=cut?(+c.n>cut?2:1):'',n=cut&&part===2?c.n-cut:+c.n;return`https://ncert.nic.in/textbook/pdf/${code}${part}${String(n).padStart(2,'0')}.pdf`}
+/* Searches instead of fixed pages or videos, so a link cannot go dead */
+function links(f){const c=f.ch,q=`${f.name} ${c.t} class ${c.c} ${SUBJ[c.sub]}${c.b==='K'?' Kerala SCERT':''}`,u=encodeURIComponent,yt=s=>'https://www.youtube.com/results?search_query='+u(s);
+  return[['Videos on YouTube',yt(q+' explained')],['Videos in Malayalam',yt(q+' Malayalam')],['Web pages',`https://www.google.com/search?q=${u(q+' formula explained')}`],
+  c.b==='K'?['Samagra, Kerala school portal','https://samagra.kite.kerala.gov.in/']:['NCERT textbook chapter',textbook(c)]]}
