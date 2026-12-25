@@ -11,7 +11,7 @@ function go(v,push=true){
   view=v;if(push&&location.hash!=='#'+v)location.hash=v;
   for(const x of VIEWS){$('v-'+x).hidden=x!==v}
   all('#tabs [data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('picker').hidden=v==='progress';render();scrollTo(0,0);
+  $('picker').hidden=v==='progress'||v==='home';render();scrollTo(0,0);
 }
 function render(){
   if(!chaptersOf().length)S.sub='P';
@@ -27,7 +27,20 @@ function pick(){S.scope='';S.q=$('q').value='';stale=true;halt();save();render()
 /* ---- Home ---- */
 const mastery=fs=>{const l=fs.map(level);return{n:fs.length,seen:l.filter(x=>x>0).length,fam:l.filter(x=>x>1).length,mas:l.filter(x=>x>2).length}};
 const meter=m=>`<span class="meter" role="img" aria-label="${m.mas} mastered, ${m.fam-m.mas} familiar, ${m.seen-m.fam} learning, of ${m.n}"><i style="width:${m.seen/m.n*100}%"></i><u style="width:${m.fam/m.n*100}%"></u><b style="width:${m.mas/m.n*100}%"></b></span>`;
+const ART={
+  P:'<ellipse cx="32" cy="32" rx="28" ry="11"/><ellipse cx="32" cy="32" rx="28" ry="11" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="28" ry="11" transform="rotate(120 32 32)"/><circle cx="32" cy="32" r="4"/>',
+  C:'<path d="M24 6h16M28 6v18L12 52a4 4 0 0 0 4 6h32a4 4 0 0 0 4-6L36 24V6M19 40h26"/><circle cx="28" cy="49" r="3"/><circle cx="38" cy="46" r="2"/>',
+  M:'<path d="M8 50h50M32 58V6M27 11l5-5 5 5M53 45l5 5-5 5M12 10c6 52 34 52 40 0"/>',
+  B:'<path d="M12 52C10 24 28 8 56 8c2 30-16 46-44 44zM6 58C18 42 30 32 46 20"/>',
+  A:'<path d="M14 8h36v48H14zM22 8v48M29 20h14M29 29h14M29 38h9"/>',
+  E:'<path d="M8 8v48h48M17 48V36M29 48V28M41 48V34M14 26l15-12 12 8 14-14"/>',
+  S:'<path d="M6 10h52v34H6zM22 56h20M32 44v12M24 20l-8 7 8 7M40 20l8 7-8 7"/>'};
+function cards(){
+  $('nm').textContent=S.name||'Student';
+  $('cards').innerHTML=Object.keys(ART).map(k=>{const n=chaptersOf({...S,sub:k}).flatMap(c=>c.f).length;return n?`<button data-card="${k}" aria-pressed="${k===S.sub}"><svg viewBox="0 0 64 64" aria-hidden="true">${ART[k]}</svg>${SUBJ[k]}<small>${n} formulas</small></button>`:''}).join('');
+}
 function home(){
+  cards();
   const fs=pool(),due=fs.filter(isDue).length,m=mastery(fs),fresh=Math.min(10,S.goal,m.n-m.seen),d=doneToday(),left=S.goal-d,st=streak();
   $('arc').style.strokeDashoffset=263.9*(1-Math.min(1,d/S.goal));$('rnum').textContent=d;$('rof').textContent='of '+S.goal;$('ring').setAttribute('aria-label',`${d} of ${S.goal} done today`);$('ring').classList.toggle('met',left<=0);
   $('due').textContent=due?`${plural(due,'formula')} to revise`:m.seen===0?`Start with ${plural(fresh,'formula')}`:fresh?'Learn new formulas':'All caught up';
@@ -35,7 +48,7 @@ function home(){
   $('start').textContent=due?'Revise now':fresh?(m.seen?'Learn new':'Start'):'Practise anyway';
   $('chaps').innerHTML=chaptersOf().map(c=>{const x=mastery(c.f);return`<li><button class="open" data-open="${c.id}"><strong>${c.n}. ${esc(c.t)}</strong>${meter(x)}<span>${x.fam} of ${x.n} learnt</span></button><button data-learn="${c.id}" aria-label="Learn ${esc(c.t)}">Learn</button></li>`}).join('');
 }
-function openSetup(first){$('sth').textContent=first?'Welcome':'Your class';$('stp').textContent=first?'Choose your class and a daily goal. You can change them any time.':'';$('stp').hidden=!first;$('stgo').textContent=first?'Start learning':'Done';$('setup').showModal()}
+function openSetup(first){$('sth').textContent=first?'Welcome':'Your class';$('stp').textContent=first?'Choose your class and a daily goal. You can change them any time.':'';$('stp').hidden=!first;$('sname').value=S.name;$('stgo').textContent=first?'Start learning':'Done';$('setup').showModal()}
 const pic=()=>({P:lens,C:ph,M:circle})[S.sub]?.();
 function diagram(){
   const band=$('ray').closest('.band');band.hidden=!'PCM'.includes(S.sub);if(band.hidden)return;
@@ -150,7 +163,7 @@ function wire(){
   onhashchange=()=>{const v=location.hash.slice(1)||'home';if(ses){closeSession()}if(v!==view)go(v,false)};
   $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
   all('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;pick()});all('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;pick()});all('[data-b]').forEach(b=>b.onclick=()=>{S.b=b.dataset.b;pick()});
-  $('start').onclick=startRevision;$('who').onclick=()=>openSetup(false);$('stgo').onclick=()=>$('setup').close();$('setup').onclose=()=>{S.setup=true;save();render()};
+  $('start').onclick=startRevision;$('who').onclick=$('who2').onclick=()=>openSetup(false);$('find').onclick=()=>{go('formulas');$('q').focus()};$('cards').onclick=e=>{const b=e.target.closest('[data-card]');if(!b)return;S.sub=b.dataset.card;pick();$('start').scrollIntoView({behavior:'smooth',block:'center'})};$('sname').oninput=e=>{S.name=e.target.value.trim();save()};$('stgo').onclick=()=>$('setup').close();$('setup').onclose=()=>{S.setup=true;save();render()};
   all('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal;save();render()});
   $('chaps').onclick=e=>{const o=e.target.closest('[data-open]'),q=e.target.closest('[data-quiz]');const ln=e.target.closest('[data-learn]');if(ln)startLearn(CH.find(c=>c.id===ln.dataset.learn));if(o)openChapter(o.dataset.open);if(q){const c=CH.find(c=>c.id===q.dataset.quiz);startQuiz(c.f,c.t,10)}};
   $('u').oninput=e=>{S[{P:'u',C:'ph',M:'th'}[S.sub]]=+e.target.value;pic();save()};$('cvx').onclick=()=>{S.cx=true;lens();save()};$('ccv').onclick=()=>{S.cx=false;lens();save()};
