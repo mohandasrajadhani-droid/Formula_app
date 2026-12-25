@@ -9,7 +9,7 @@ Irrational numbers ;; \sqrt p\ \text{is irrational} ;; When p is prime. ;; the s
 Sum of zeroes ;; \alpha+\beta=-\frac ba ;; For ax² + bx + c.
 Product of zeroes ;; \alpha\beta=\frac ca ;; Same polynomial.
 Polynomial from its zeroes ;; k[x^2-(\alpha+\beta)x+\alpha\beta] ;; k = any non-zero number. ;; k times x squared minus sum of zeroes times x plus product of zeroes
-Useful identity ;; \alpha^2+\beta^2=(\alpha+\beta)^2-2\alpha\beta ;; Often needed in problems.
+Useful identity ;; \alpha^2+\beta^2=(\alpha+\beta)^2-2\alpha\beta ;; *Often needed in problems.
 # 10 | C | 3 | Pair of linear equations in two variables
 General form ;; a_1x+b_1y+c_1=0,\quad a_2x+b_2y+c_2=0 ;; Both equations in the same form.
 One solution ;; \frac{a_1}{a_2}\ne\frac{b_1}{b_2} ;; Lines cross.
@@ -36,7 +36,7 @@ Ratio of areas ;; \frac{\text{area}_1}{\text{area}_2}=\left(\frac{s_1}{s_2}\righ
 Distance formula ;; d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2} ;; From the origin: √(x² + y²).
 Section formula ;; \left(\frac{m_1x_2+m_2x_1}{m_1+m_2},\frac{m_1y_2+m_2y_1}{m_1+m_2}\right) ;; Divides inside in the ratio m₁ : m₂. ;; x is m 1 x 2 plus m 2 x 1, over m 1 plus m 2; y is m 1 y 2 plus m 2 y 1, over m 1 plus m 2
 Midpoint ;; \left(\frac{x_1+x_2}{2},\frac{y_1+y_2}{2}\right) ;; Ratio 1 : 1. ;; x 1 plus x 2 over 2, and y 1 plus y 2 over 2
-Centroid ;; \left(\frac{x_1+x_2+x_3}{3},\frac{y_1+y_2+y_3}{3}\right) ;; Meeting point of the medians. ;; the average of the three x values, and the average of the three y values
+Centroid ;; \left(\frac{x_1+x_2+x_3}{3},\frac{y_1+y_2+y_3}{3}\right) ;; *Meeting point of the medians. ;; the average of the three x values, and the average of the three y values
 # 10 | C | 8 | Introduction to trigonometry
 Ratios ;; \sin A=\frac{\text{opposite}}{\text{hypotenuse}},\quad\cos A=\frac{\text{adjacent}}{\text{hypotenuse}},\quad\tan A=\frac{\text{opposite}}{\text{adjacent}} ;; Right triangle.
 Reciprocals ;; \cosec A=\frac1{\sin A},\quad\sec A=\frac1{\cos A},\quad\cot A=\frac1{\tan A} ;; Flip the ratio.
@@ -49,12 +49,12 @@ Tangent values ;; \tan0^\circ=0,\ \tan30^\circ=\tfrac1{\sqrt3},\ \tan45^\circ=1,
 # 10 | C | 9 | Some applications of trigonometry
 Height from distance ;; h=d\tan\theta ;; θ = angle of elevation, d = distance along the ground.
 Length of the line of sight ;; l=\frac{h}{\sin\theta} ;; Also the length of a ladder or kite string.
-Two angles from two points ;; h=\frac{x}{\cot\alpha-\cot\beta} ;; x = distance between the points, on one side; β > α.
+Two angles from two points ;; h=\frac{x}{\cot\alpha-\cot\beta} ;; *x = distance between the points, on one side; β > α.
 # 10 | C | 10 | Circles
 Tangent and radius ;; OP\perp PT ;; P = point of contact. ;; radius O P is perpendicular to tangent P T
 Length of a tangent ;; PT=\sqrt{OP^2-r^2} ;; P = outside point, O = centre. ;; P T equals the square root of O P squared minus r squared
 Tangents from a point ;; PA=PB ;; Equal lengths.
-Angle between two tangents ;; \angle APB+\angle AOB=180^\circ ;; O = centre. ;; angle A P B plus angle A O B equals 180 degrees
+Angle between two tangents ;; \angle APB+\angle AOB=180^\circ ;; *O = centre. ;; angle A P B plus angle A O B equals 180 degrees
 # 10 | C | 11 | Areas related to circles
 Area and circumference ;; A=\pi r^2,\quad C=2\pi r ;; π = 22/7 or 3.14.
 Length of an arc ;; l=\frac{\theta}{360}\times2\pi r ;; θ in degrees.

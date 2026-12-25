@@ -14,9 +14,9 @@ Power of a lens ;; P=\frac1{f\,(\text{in m})} ;; Unit: dioptre (D). 1 D = 1 m⁻
 Lenses in contact ;; P=P_1+P_2+P_3+\cdots ;; Add powers with their signs.
 # 10 | C | 10 | The human eye and the colourful world
 Range of normal vision ;; 25\ \text{cm}\ \text{to}\ \infty ;; Near point 25 cm, far point infinity.
-Lens for myopia ;; f=-x,\quad P=-\frac1{x\,(\text{in m})} ;; x = far point of the defective eye. Concave lens.
-Lens for hypermetropia ;; \frac1f=\frac1{25\,\text{cm}}-\frac1{x\,(\text{in cm})} ;; x = near point of the defective eye, beyond 25 cm. Convex lens.
-Prism angles ;; i+e=A+D ;; A = angle of the prism, D = angle of deviation.
+Lens for myopia ;; f=-x,\quad P=-\frac1{x\,(\text{in m})} ;; *x = far point of the defective eye. Concave lens.
+Lens for hypermetropia ;; \frac1f=\frac1{25\,\text{cm}}-\frac1{x\,(\text{in cm})} ;; *x = near point of the defective eye, beyond 25 cm. Convex lens.
+Prism angles ;; i+e=A+D ;; *A = angle of the prism, D = angle of deviation.
 Order of deviation ;; \text{red}<\text{orange}<\cdots<\text{violet} ;; Violet has the shortest wavelength and bends most.
 # 10 | C | 11 | Electricity
 Electric current ;; I=\frac Qt ;; Unit: ampere, 1 A = 1 C/s.
@@ -26,16 +26,16 @@ Ohm's law ;; V=IR ;; Holds at constant temperature.
 Resistance of a wire ;; R=\rho\frac lA ;; ρ = resistivity (Ω m), depends on material and temperature.
 Resistors in series ;; R_s=R_1+R_2+R_3 ;; Same current through each.
 Resistors in parallel ;; \frac1{R_p}=\frac1{R_1}+\frac1{R_2}+\frac1{R_3} ;; Same voltage across each.
-Two resistors in parallel ;; R_p=\frac{R_1R_2}{R_1+R_2} ;; Always less than the smaller one.
+Two resistors in parallel ;; R_p=\frac{R_1R_2}{R_1+R_2} ;; *Always less than the smaller one.
 Joule's law of heating ;; H=I^2Rt=VIt=\frac{V^2}{R}t ;; Unit: joule.
 Electric power ;; P=VI=I^2R=\frac{V^2}{R} ;; Unit: watt.
 Electrical energy ;; E=Pt ;; 1 kWh = 1 unit = 3.6 × 10⁶ J.
 # 10 | C | 12 | Magnetic effects of electric current
-Field of a straight wire ;; B\propto\frac Ir ;; Direction from the right-hand thumb rule.
-Field at the centre of a coil ;; B\propto\frac{NI}{r} ;; N = number of turns.
-Force on a conductor ;; F=BIl ;; When the current is at right angles to the field. Direction: Fleming's left-hand rule.
-Frequency and period of AC ;; f=\frac1T ;; India: 50 Hz, so T = 0.02 s and current reverses 100 times a second.
-Fuse rating ;; I=\frac PV ;; Household supply is 220 V. Choose a fuse slightly above this current.
+Field of a straight wire ;; B\propto\frac Ir ;; *Direction from the right-hand thumb rule.
+Field at the centre of a coil ;; B\propto\frac{NI}{r} ;; *N = number of turns.
+Force on a conductor ;; F=BIl ;; *When the current is at right angles to the field. Direction: Fleming's left-hand rule.
+Frequency and period of AC ;; f=\frac1T ;; *India: 50 Hz, so T = 0.02 s and current reverses 100 times a second.
+Fuse rating ;; I=\frac PV ;; *Household supply is 220 V. Choose a fuse slightly above this current.
 # 10 | K | 1 | Sound waves
 Frequency ;; f=\frac1T=\frac nt ;; n oscillations in t seconds. Unit: hertz (Hz).
 Wave speed ;; v=f\lambda ;; f in Hz, λ in m, v in m/s.

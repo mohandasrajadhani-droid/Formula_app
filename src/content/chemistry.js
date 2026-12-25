@@ -21,7 +21,7 @@ Neutralisation ;; \ce{NaOH + HCl -> NaCl + H2O} ;; Acid + base gives salt + wate
 Acid in water ;; \ce{HCl + H2O -> H3O+ + Cl-} ;; Acids give hydronium ions only in water.
 pH scale ;; \text{acid}<7,\quad\text{neutral}=7,\quad\text{base}>7 ;; Lower pH means more hydrogen ions.
 Chlor-alkali process ;; \ce{2NaCl + 2H2O -> 2NaOH + Cl2 + H2} ;; Chlorine at the anode, hydrogen at the cathode.
-Bleaching powder ;; \ce{Ca(OH)2 + Cl2 -> CaOCl2 + H2O} ;; Chlorine on dry slaked lime.
+Bleaching powder ;; \ce{2Ca(OH)2 + 2Cl2 -> Ca(ClO)2 + CaCl2 + 2H2O} ;; Chlorine on dry slaked lime. The current NCERT book gives Ca(ClO)2 as the formula and notes that the real composition is complex. Older books write CaOCl2.
 Making baking soda ;; \ce{NaCl + H2O + CO2 + NH3 -> NH4Cl + NaHCO3} ;; Sodium hydrogencarbonate.
 Heating baking soda ;; \ce{2NaHCO3 ->[heat] Na2CO3 + H2O + CO2} ;; The gas makes cakes rise.
 Washing soda ;; \ce{Na2CO3 + 10H2O -> Na2CO3*10H2O} ;; Sodium carbonate decahydrate.
