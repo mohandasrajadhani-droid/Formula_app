@@ -1,5 +1,5 @@
 /* Screens: home, formulas, quiz, progress, and a session (revision or quiz) over them. */
-const VIEWS=['home','formulas','quiz','plan','progress'];
+const VIEWS=['home','formulas','quiz','plan','progress','exam'];
 let view='home',stale=true,ses=null;
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const pool=()=>chaptersOf().flatMap(c=>c.f);
@@ -11,7 +11,7 @@ function go(v,push=true){
   view=v;if(push&&location.hash!=='#'+v)location.hash=v;
   for(const x of VIEWS){$('v-'+x).hidden=x!==v}
   all('#tabs [data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('picker').hidden=v==='progress'||v==='home'||v==='plan';render();scrollTo(0,0);
+  $('picker').hidden=v==='progress'||v==='home'||v==='plan'||v==='exam';render();scrollTo(0,0);
 }
 function render(){
   if(!chaptersOf().length)S.sub='P';
@@ -20,7 +20,7 @@ function render(){
   all('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===S.sub));all('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.c));all('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.b));
   $('boards').hidden=S.c!=='10';all('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.goal===S.goal));
   $('who').innerHTML=`Class ${S.c}${S.c==='10'?(S.b==='C'?' · CBSE':' · Kerala State'):''}<span>Change</span>`;
-  if(view==='home')home();if(view==='formulas'&&stale)draw();if(view==='quiz')quizHome();if(view==='plan')planScreen();if(view==='progress')progress();
+  if(view==='home')home();if(view==='formulas'&&stale)draw();if(view==='quiz')quizHome();if(view==='exam')examScreen();if(view==='plan')planScreen();if(view==='progress')progress();
 }
 function pick(){S.scope='';S.q=$('q').value='';stale=true;halt();save();render();if(view==='home')diagram()}
 
@@ -46,7 +46,7 @@ function home(){
   $('due').textContent=due?`${plural(due,'formula')} to revise`:m.seen===0?`Start with ${plural(fresh,'formula')}`:fresh?'Learn new formulas':'All caught up';
   $('duesub').textContent=(!d&&!m.seen&&!st?'Look, recall, then check. Each formula comes back on the right day.':left>0?`${left} more to reach today’s goal.`:'Daily goal reached.')+(st>1?` ${st} days in a row.`:'');
   $('start').textContent=due?'Revise now':fresh?(m.seen?'Learn new':'Start'):'Practise anyway';
-  $('chaps').innerHTML=chaptersOf().map(c=>{const x=mastery(c.f);return`<li><button class="open" data-open="${c.id}"><strong>${c.n}. ${esc(c.t)}</strong>${meter(x)}<span>${x.fam} of ${x.n} learnt</span></button><button data-learn="${c.id}" aria-label="Learn ${esc(c.t)}">Learn</button></li>`}).join('');
+  $('chaps').innerHTML=chaptersOf().map(c=>{const x=mastery(c.f);return`<li><button class="open" data-open="${c.id}"><strong>${c.n}. ${esc(c.t)}</strong>${meter(x)}<span>${x.fam} of ${x.n} learnt</span></button><button data-learn="${c.id}" aria-label="Learn ${esc(c.t)}">Learn</button>${PACK[c.id]?`<button class="go" data-exam="${c.id}">Exam pack</button>`:''}</li>`}).join('');
 }
 function openSetup(first){$('sth').textContent=first?'Welcome':'Your class';$('stp').textContent=first?'Choose your class and a daily goal. You can change them any time.':'';$('stp').hidden=!first;$('sname').value=S.name;$('stgo').textContent=first?'Start learning':'Done';$('setup').showModal()}
 const pic=()=>({P:lens,C:ph,M:circle})[S.sub]?.();
@@ -64,7 +64,7 @@ function draw(){
   const chs=(q?CH:chaptersOf()).map(c=>({...c,f:c.f.filter(f=>(!S.only||S.stars.includes(f.id))&&words.every(w=>f.find.includes(w)))})).filter(c=>c.f.length);
   const n=chs.reduce((a,c)=>a+c.f.length,0);
   if(q){let room=120;for(const c of chs){c.f=c.f.slice(0,room);room-=c.f.length}for(let i=chs.length;i--;)if(!chs[i].f.length)chs.splice(i,1)}
-  $('list').innerHTML=chs.map(c=>`<section id="${c.id}"><div class="ch"><h2>${c.n}. ${esc(c.t)}</h2><span>${q?where(c):plural(c.f.length,'formula')}</span><span class="chb"><button class="go" data-learn="${c.id}">Learn</button><button data-cq="${c.id}">Quiz</button><button data-read="${c.id}">${ICON}Read chapter</button></span></div>${q?'':keyBox(c)}<div class="grid">${c.f.map(f=>{const on=S.stars.includes(f.id);return`<div class="f" data-f="${esc(f.id)}"><h3><button class="more" aria-label="Details of ${esc(f.name)}">${esc(f.name)}</button>${f.x?' <span class="x">Extra</span>':''}<small class="lv" data-l="${level(f)}">${LEVELS[level(f)]}${EX.has(f.id)?'<i> · Example</i>':''}</small></h3><button class="sp" aria-label="Hear ${esc(f.name)}">${ICON}</button><button class="st" aria-pressed="${on}" aria-label="Star ${esc(f.name)}">${on?'★':'☆'}</button>${S.prac?'<button class="show">Show formula</button>':''}<div class="m"${S.prac?' hidden':''}>${formula(f)}</div><div class="w"${S.prac||!S.words?' hidden':''}>${esc(plain(f.say))}</div><div class="n"${S.prac?' hidden':''}>${sb(f.note)}${misBox(f)}</div></div>`}).join('')}</div></section>`).join('')||`<p class="empty">${S.only&&!q?'No starred formulas here yet. Tap ☆ beside a formula to add it.':'No formula matches. Try one word, such as “current” or “lens”.'}</p>`;
+  $('list').innerHTML=chs.map(c=>`<section id="${c.id}"><div class="ch"><h2>${c.n}. ${esc(c.t)}</h2><span>${q?where(c):plural(c.f.length,'formula')}</span><span class="chb"><button class="go" data-learn="${c.id}">Learn</button><button data-cq="${c.id}">Quiz</button>${PACK[c.id]?`<button data-exam="${c.id}">Exam pack</button>`:''}<button data-read="${c.id}">${ICON}Read chapter</button></span></div>${q?'':keyBox(c)}<div class="grid">${c.f.map(f=>{const on=S.stars.includes(f.id);return`<div class="f" data-f="${esc(f.id)}"><h3><button class="more" aria-label="Details of ${esc(f.name)}">${esc(f.name)}</button>${f.x?' <span class="x">Extra</span>':''}<small class="lv" data-l="${level(f)}">${LEVELS[level(f)]}${EX.has(f.id)?'<i> · Example</i>':''}</small></h3><button class="sp" aria-label="Hear ${esc(f.name)}">${ICON}</button><button class="st" aria-pressed="${on}" aria-label="Star ${esc(f.name)}">${on?'★':'☆'}</button>${S.prac?'<button class="show">Show formula</button>':''}<div class="m"${S.prac?' hidden':''}>${formula(f)}</div><div class="w"${S.prac||!S.words?' hidden':''}>${esc(plain(f.say))}</div><div class="n"${S.prac?' hidden':''}>${sb(f.note)}${misBox(f)}</div></div>`}).join('')}</div></section>`).join('')||`<p class="empty">${S.only&&!q?'No starred formulas here yet. Tap ☆ beside a formula to add it.':'No formula matches. Try one word, such as “current” or “lens”.'}</p>`;
   fit($('list'));
   $('info').textContent=q?`${n} found in all subjects and classes${n>120?'. Showing the first 120; add a word to narrow it.':''}`:'';
   $('jump').innerHTML='<option value="">Go to chapter…</option>'+chs.map(c=>`<option value="${c.id}">${c.n}. ${esc(c.t)}</option>`).join('');
@@ -162,13 +162,13 @@ function progress(){
 
 /* ---- Start ---- */
 function wire(){
-  voiceControls();wirePlan();$('sayray').innerHTML=ICON;$('saycon').innerHTML=ICON+'Read aloud';
+  voiceControls();wirePlan();wireExam();$('sayray').innerHTML=ICON;$('saycon').innerHTML=ICON+'Read aloud';
   onhashchange=()=>{const v=location.hash.slice(1)||'home';if(ses){closeSession()}if(v!==view)go(v,false)};
   $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
   all('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;pick()});all('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;pick()});all('[data-b]').forEach(b=>b.onclick=()=>{S.b=b.dataset.b;pick()});
   $('start').onclick=startRevision;$('who').onclick=$('who2').onclick=()=>openSetup(false);$('find').onclick=()=>{go('formulas');$('q').focus()};$('cards').onclick=e=>{const b=e.target.closest('[data-card]');if(!b)return;S.sub=b.dataset.card;pick();$('start').scrollIntoView({behavior:'smooth',block:'center'})};$('sname').oninput=e=>{S.name=e.target.value.trim();save()};$('stgo').onclick=()=>$('setup').close();$('setup').onclose=()=>{S.setup=true;save();render()};
   all('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal;save();render()});
-  $('chaps').onclick=e=>{const o=e.target.closest('[data-open]'),q=e.target.closest('[data-quiz]');const ln=e.target.closest('[data-learn]');if(ln)startLearn(CH.find(c=>c.id===ln.dataset.learn));if(o)openChapter(o.dataset.open);if(q){const c=CH.find(c=>c.id===q.dataset.quiz);startQuiz(c.f,c.t,10)}};
+  $('chaps').onclick=e=>{const o=e.target.closest('[data-open]'),q=e.target.closest('[data-quiz]');const xp=e.target.closest('[data-exam]');if(xp)return openExam(xp.dataset.exam);const ln=e.target.closest('[data-learn]');if(ln)startLearn(CH.find(c=>c.id===ln.dataset.learn));if(o)openChapter(o.dataset.open);if(q){const c=CH.find(c=>c.id===q.dataset.quiz);startQuiz(c.f,c.t,10)}};
   $('u').oninput=e=>{S[{P:'u',C:'ph',M:'th'}[S.sub]]=+e.target.value;pic();save()};$('cvx').onclick=()=>{S.cx=true;lens();save()};$('ccv').onclick=()=>{S.cx=false;lens();save()};
   $('sayray').onclick=()=>play([{name:'Diagram result',el:null,text:note($('read').textContent.replace(/ cm/g,' centimetres').replace('u = −15 centimetres:','u = −15 centimetres.'),S.sub)}]);
   $('words').onclick=()=>{S.words=!S.words;save();draw()};$('prac').onclick=()=>{S.prac=!S.prac;save();draw()};$('star').onclick=()=>{S.only=!S.only;save();draw()};
@@ -176,6 +176,7 @@ function wire(){
   $('jump').onchange=e=>{$(e.target.value)?.scrollIntoView();e.target.value=''};
   $('list').onclick=e=>{const x=s=>e.target.closest(s),card=x('.f'),rd=x('[data-read]'),cq=x('[data-cq]'),f=card&&byId.get(card.dataset.f);
     const ln=x('[data-learn]');if(ln)return startLearn(CH.find(c=>c.id===ln.dataset.learn));
+    const xp=x('[data-exam]');if(xp)return openExam(xp.dataset.exam);
     if(cq){const c=CH.find(c=>c.id===cq.dataset.cq);return startQuiz(c.f,c.t,10)}
     if(rd)return play([...$(rd.dataset.read).querySelectorAll('.f')].map(item),rd.dataset.read);if(!f)return;
     if(x('.sp'))play([item(card)]);else if(x('.st')){const on=star(f),b=x('.st');b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆'}else if(x('.show'))reveal(card);else if(x('.more'))detail(f)};

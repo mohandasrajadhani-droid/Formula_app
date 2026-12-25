@@ -1,11 +1,12 @@
 // Tests content and quiz rules. Run: npm test
 const fs=require('fs'),vm=require('vm'),R=__dirname+'/../',katex=require('katex');require('katex/contrib/mhchem');
 const c={katex,console,document:{addEventListener(){},getElementById(){},querySelectorAll:()=>[]},setTimeout:()=>1,clearTimeout(){},localStorage:{setItem(){},getItem(){}},indexedDB:{}};c.window=c;vm.createContext(c);
-let code='';for(const f of['content/physics','content/chemistry','content/maths','content/biology','content/accountancy','content/economics','content/computer','content/examples','content/explain','content/notes','js/speech','js/constants','js/library','js/store','js/learn'])code+=fs.readFileSync(R+'src/'+f+'.js','utf8')+'\n';
-vm.runInContext(code+';Object.assign(globalThis,{CH,S,chaptersOf,askable,question,makeQuiz,grade,revisionList,isDue,level,DAYS,EX,KEYS,MIS,links,dayNo,plain,byId,clash,CARDS,GAP,cardOf,streak,bare})',c);
+let code='';for(const f of['content/physics','content/chemistry','content/maths','content/biology','content/accountancy','content/economics','content/computer','content/examples','content/explain','content/notes','content/exam','js/speech','js/constants','js/library','js/store','js/learn'])code+=fs.readFileSync(R+'src/'+f+'.js','utf8')+'\n';
+vm.runInContext(code+';Object.assign(globalThis,{CH,S,chaptersOf,askable,question,makeQuiz,grade,revisionList,isDue,level,DAYS,EX,EXAM:window.EXAM,KEYS,MIS,links,dayNo,plain,byId,clash,CARDS,GAP,cardOf,streak,bare})',c);
 let bad=0;const err=(...a)=>{bad++;console.log('PROBLEM',...a)};
 const codes=new Set;
 for(const ch of c.CH)for(const f of ch.f){if(codes.has(f.code))err('same ID',f.code);codes.add(f.code);try{if(f.tex[0]!=='~')katex.renderToString(f.tex,{strict:false})}catch(e){err('formula',f.code,e.message)}if(!f.say||/\?[a-z]|undefined/.test(f.say))err('words',f.code,f.say)}
+for(const[k,p]of Object.entries(c.EXAM)){if(!c.CH.some(x=>x.id===k))err('exam pack without a chapter',k);for(const[q,o]of p.mcq)if(new Set(o.split('|')).size!==4)err('choices',q);for(const[m,j]of p.test)if(!p.qa[m]?.[j])err('test question missing',m,j)}
 for(const k of c.MIS.keys())if(!c.byId.has(k))err('mistake note without a formula',k);
 for(const k of c.KEYS.keys())if(!c.CH.some(x=>x.id===k))err('key points without a chapter',k);
 for(const ch of c.CH.filter(x=>x.c==='10'&&x.sub!=='S'))for(const f of ch.f)if(!c.MIS.has(f.id))console.log('no mistake note',f.id);
